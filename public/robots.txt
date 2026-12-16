@@ -1,0 +1,9 @@
+# https://www.robotstxt.org/robotstxt.html
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin/*
+
+# Host & Sitemap Location for Search Engine Crawlers
+Host: https://nextpass.ai
+Sitemap: https://nextpass.ai/sitemap.xml

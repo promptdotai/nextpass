@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+
+  <!-- 1. Home / Feed -->
+  <url>
+    <loc>https://nextpass.ai/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nextpass.ai/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="am" href="https://nextpass.ai/?lang=am" />
+    <xhtml:link rel="alternate" hreflang="om" href="https://nextpass.ai/?lang=om" />
+    <xhtml:link rel="alternate" hreflang="ti" href="https://nextpass.ai/?lang=ti" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nextpass.ai/?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nextpass.ai/" />
+  </url>
+
+  <!-- 2. Tech & Business Blog Hub -->
+  <url>
+    <loc>https://nextpass.ai/category?cat=tech_business_blog</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.95</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nextpass.ai/category?cat=tech_business_blog&amp;lang=en" />
+    <xhtml:link rel="alternate" hreflang="am" href="https://nextpass.ai/category?cat=tech_business_blog&amp;lang=am" />
+    <xhtml:link rel="alternate" hreflang="om" href="https://nextpass.ai/category?cat=tech_business_blog&amp;lang=om" />
+    <xhtml:link rel="alternate" hreflang="ti" href="https://nextpass.ai/category?cat=tech_business_blog&amp;lang=ti" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nextpass.ai/category?cat=tech_business_blog&amp;lang=ar" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nextpass.ai/category?cat=tech_business_blog" />
+  </url>
+
+  <!-- 3. Business & AI Categories -->
+  <url>
+    <loc>https://nextpass.ai/category</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nextpass.ai/category?lang=en" />
+    <xhtml:link rel="alternate" hreflang="am" href="https://nextpass.ai/category?lang=am" />
+    <xhtml:link rel="alternate" hreflang="om" href="https://nextpass.ai/category?lang=om" />
+    <xhtml:link rel="alternate" hreflang="ti" href="https://nextpass.ai/category?lang=ti" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nextpass.ai/category?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nextpass.ai/category" />
+  </url>
+
+  <!-- 4. Video Tutorials & E-Books (PDF) Hub -->
+  <url>
+    <loc>https://nextpass.ai/video</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nextpass.ai/video?lang=en" />
+    <xhtml:link rel="alternate" hreflang="am" href="https://nextpass.ai/video?lang=am" />
+    <xhtml:link rel="alternate" hreflang="om" href="https://nextpass.ai/video?lang=om" />
+    <xhtml:link rel="alternate" hreflang="ti" href="https://nextpass.ai/video?lang=ti" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nextpass.ai/video?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nextpass.ai/video" />
+  </url>
+
+  <!-- 5. Telebirr SuperApp -->
+  <url>
+    <loc>https://nextpass.ai/post/nextpass-post-telebirr-superapp</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nextpass.ai/post/nextpass-post-telebirr-superapp?lang=en" />
+    <xhtml:link rel="alternate" hreflang="am" href="https://nextpass.ai/post/nextpass-post-telebirr-superapp?lang=am" />
+    <xhtml:link rel="alternate" hreflang="om" href="https://nextpass.ai/post/nextpass-post-telebirr-superapp?lang=om" />
+    <xhtml:link rel="alternate" hreflang="ti" href="https://nextpass.ai/post/nextpass-post-telebirr-superapp?lang=ti" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nextpass.ai/post/nextpass-post-telebirr-superapp?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nextpass.ai/post/nextpass-post-telebirr-superapp" />
+  </url>
+
+  <!-- 6. Generative AI Startup Playbook -->
+  <url>
+    <loc>https://nextpass.ai/post/nextpass-post-ai-future-guide</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nextpass.ai/post/nextpass-post-ai-future-guide?lang=en" />
+    <xhtml:link rel="alternate" hreflang="am" href="https://nextpass.ai/post/nextpass-post-ai-future-guide?lang=am" />
+    <xhtml:link rel="alternate" hreflang="om" href="https://nextpass.ai/post/nextpass-post-ai-future-guide?lang=om" />
+    <xhtml:link rel="alternate" hreflang="ti" href="https://nextpass.ai/post/nextpass-post-ai-future-guide?lang=ti" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nextpass.ai/post/nextpass-post-ai-future-guide?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nextpass.ai/post/nextpass-post-ai-future-guide" />
+  </url>
+
+  <!-- 7. ChatGPT & Claude AI Prompts Guide -->
+  <url>
+    <loc>https://nextpass.ai/post/nextpass-post-chatgpt-prompts-guide</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nextpass.ai/post/nextpass-post-chatgpt-prompts-guide?lang=en" />
+    <xhtml:link rel="alternate" hreflang="am" href="https://nextpass.ai/post/nextpass-post-chatgpt-prompts-guide?lang=am" />
+    <xhtml:link rel="alternate" hreflang="om" href="https://nextpass.ai/post/nextpass-post-chatgpt-prompts-guide?lang=om" />
+    <xhtml:link rel="alternate" hreflang="ti" href="https://nextpass.ai/post/nextpass-post-chatgpt-prompts-guide?lang=ti" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nextpass.ai/post/nextpass-post-chatgpt-prompts-guide?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nextpass.ai/post/nextpass-post-chatgpt-prompts-guide" />
+  </url>
+
+  <!-- 8. Commercial Bank of Ethiopia (CBE Birr Plus) -->
+  <url>
+    <loc>https://nextpass.ai/post/nextpass-post-cbe-birr-plus</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nextpass.ai/post/nextpass-post-cbe-birr-plus?lang=en" />
+    <xhtml:link rel="alternate" hreflang="am" href="https://nextpass.ai/post/nextpass-post-cbe-birr-plus?lang=am" />
+    <xhtml:link rel="alternate" hreflang="om" href="https://nextpass.ai/post/nextpass-post-cbe-birr-plus?lang=om" />
+    <xhtml:link rel="alternate" hreflang="ti" href="https://nextpass.ai/post/nextpass-post-cbe-birr-plus?lang=ti" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nextpass.ai/post/nextpass-post-cbe-birr-plus?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nextpass.ai/post/nextpass-post-cbe-birr-plus" />
+  </url>
+
+  <!-- 9. Legal & Compliance Pages -->
+  <url>
+    <loc>https://nextpass.ai/privacy</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.50</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nextpass.ai/privacy?lang=en" />
+    <xhtml:link rel="alternate" hreflang="am" href="https://nextpass.ai/privacy?lang=am" />
+    <xhtml:link rel="alternate" hreflang="om" href="https://nextpass.ai/privacy?lang=om" />
+    <xhtml:link rel="alternate" hreflang="ti" href="https://nextpass.ai/privacy?lang=ti" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nextpass.ai/privacy?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nextpass.ai/privacy" />
+  </url>
+  <url>
+    <loc>https://nextpass.ai/terms</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.50</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nextpass.ai/terms?lang=en" />
+    <xhtml:link rel="alternate" hreflang="am" href="https://nextpass.ai/terms?lang=am" />
+    <xhtml:link rel="alternate" hreflang="om" href="https://nextpass.ai/terms?lang=om" />
+    <xhtml:link rel="alternate" hreflang="ti" href="https://nextpass.ai/terms?lang=ti" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nextpass.ai/terms?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nextpass.ai/terms" />
+  </url>
+  <url>
+    <loc>https://nextpass.ai/dmca</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.50</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nextpass.ai/dmca?lang=en" />
+    <xhtml:link rel="alternate" hreflang="am" href="https://nextpass.ai/dmca?lang=am" />
+    <xhtml:link rel="alternate" hreflang="om" href="https://nextpass.ai/dmca?lang=om" />
+    <xhtml:link rel="alternate" hreflang="ti" href="https://nextpass.ai/dmca?lang=ti" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nextpass.ai/dmca?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nextpass.ai/dmca" />
+  </url>
+  <url>
+    <loc>https://nextpass.ai/contact</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.50</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nextpass.ai/contact?lang=en" />
+    <xhtml:link rel="alternate" hreflang="am" href="https://nextpass.ai/contact?lang=am" />
+    <xhtml:link rel="alternate" hreflang="om" href="https://nextpass.ai/contact?lang=om" />
+    <xhtml:link rel="alternate" hreflang="ti" href="https://nextpass.ai/contact?lang=ti" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nextpass.ai/contact?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nextpass.ai/contact" />
+  </url>
+
+</urlset>

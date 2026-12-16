@@ -1,0 +1,5 @@
+# Nextpass (AI Tools & Business Hub) - ads.txt
+# Official Authorized Digital Sellers specification for Google AdSense & Google AdMob
+# Replace pub-0000000000000000 with your Google AdSense / AdMob publisher ID
+
+google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0

@@ -1,0 +1,6 @@
+{
+  "name": "ሻንበል አፕ ስቶር (Shanbel App Store)",
+  "description": "የኢትዮጵያ ምርጥ የአንድሮይድ አፖች፣ የፒዲኤፍ መጽሐፍት እና ሚዲያ ማዕከል - Ethiopian Android App Store, PDF Books Library & Media Hub",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

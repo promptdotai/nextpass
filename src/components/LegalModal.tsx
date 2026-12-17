@@ -14,6 +14,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { Language, TranslationDictionary } from '../types';
+import { saveContactInquiry } from '../services/supabase';
 
 export type LegalTabType = 'privacy' | 'terms' | 'dmca' | 'about_contact';
 
@@ -68,6 +69,10 @@ export const LegalModal: React.FC<LegalModalProps> = ({
       message: contactMessage,
       date: new Date().toISOString(),
     };
+
+    // Dispatch to Supabase if connected
+    await saveContactInquiry(submission);
+
     try {
       const existing = JSON.parse(localStorage.getItem('nextpass_contact_inquiries') || '[]');
       existing.unshift(submission);

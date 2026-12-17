@@ -2223,30 +2223,30 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                         </p>
                       </div>
 
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          onClick={handleCopySitemapXml}
+                          className="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-blue-600/25 active:scale-[0.98] transition-all"
+                        >
+                          {copiedSitemap ? (
+                            <>
+                              <Check className="w-3.5 h-3.5 text-white" />
+                              <span>Dynamic XML Sitemap Copied!</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="w-3.5 h-3.5" />
+                              <span>Generate &amp; Copy Dynamic Sitemap XML</span>
+                            </>
+                          )}
+                        </button>
+
                         <button
                           onClick={handleDownloadSitemapClick}
                           className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-emerald-600/25 active:scale-[0.98] transition-all"
                         >
                           <Download className="w-3.5 h-3.5" />
                           <span>Download sitemap.xml</span>
-                        </button>
-
-                        <button
-                          onClick={handleCopySitemapXml}
-                          className="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1.5 active:scale-[0.98] transition-all border border-slate-700"
-                        >
-                          {copiedSitemap ? (
-                            <>
-                              <Check className="w-3.5 h-3.5 text-emerald-400" />
-                              <span className="text-emerald-400">Copied!</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-3.5 h-3.5" />
-                              <span>Copy XML</span>
-                            </>
-                          )}
                         </button>
                       </div>
                     </div>
@@ -2276,6 +2276,17 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                         <div className="text-lg font-black text-white mt-0.5">4 Pages</div>
                         <div className="text-[10px] text-slate-400 mt-0.5">Privacy, Terms, DMCA</div>
                       </div>
+                    </div>
+
+                    {/* Live XML Code Preview */}
+                    <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-semibold text-slate-300">Live Dynamic Sitemap XML (Generated from {posts.length} Supabase posts)</span>
+                        <span className="text-[10px] text-slate-500 font-mono">Sitemaps.org 0.9 • 5 Languages</span>
+                      </div>
+                      <pre className="p-2.5 rounded-lg bg-slate-950 border border-slate-800/80 text-[10px] font-mono text-emerald-400 max-h-36 overflow-y-auto leading-relaxed select-all">
+                        {generateSitemapXml(posts)}
+                      </pre>
                     </div>
 
                     {/* Direct Live Link Banner */}

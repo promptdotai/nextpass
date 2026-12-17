@@ -397,11 +397,8 @@ export default function App() {
       return;
     }
 
-    // Sitemap direct route
-    if (path === '/sitemap.xml') {
-      const xml = generateSitemapXml(postList);
-      downloadSitemapFile(xml);
-      window.history.replaceState({}, '', '/');
+    // Static assets bypass SPA router
+    if (path === '/sitemap.xml' || path === '/robots.txt') {
       return;
     }
 

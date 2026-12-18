@@ -41,6 +41,7 @@ import {
   UniversalAdSettings,
   AdNetworkMode,
   DEFAULT_AD_SETTINGS,
+  normalizeAdSettings,
   getPostTitle,
 } from '../types';
 import { CATEGORIES_LIST } from '../data/initialData';
@@ -84,15 +85,24 @@ export const AdminModal: React.FC<AdminModalProps> = ({
 
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
 
-  // Ad Settings Local Working Copy
-  const [currentAdSettings, setCurrentAdSettings] = useState<UniversalAdSettings>(adSettings || DEFAULT_AD_SETTINGS);
+  // Guard safe arrays and configs
+  const safePosts = useMemo(() => (Array.isArray(posts) ? posts : []), [posts]);
+  const safeSbConfig = useMemo(
+    () => supabaseConfig || { url: '', anonKey: '', isConnected: false },
+    [supabaseConfig]
+  );
+
+  // Ad Settings Local Working Copy (Deep Normalized)
+  const [currentAdSettings, setCurrentAdSettings] = useState<UniversalAdSettings>(() =>
+    normalizeAdSettings(adSettings)
+  );
   const [adSaveStatus, setAdSaveStatus] = useState<string>('');
   const [isSavingAds, setIsSavingAds] = useState(false);
 
   // Sync if prop updates
   React.useEffect(() => {
     if (adSettings) {
-      setCurrentAdSettings(adSettings);
+      setCurrentAdSettings(normalizeAdSettings(adSettings));
     }
   }, [adSettings]);
 
@@ -200,12 +210,17 @@ export const AdminModal: React.FC<AdminModalProps> = ({
   const [deletingCommentId, setDeletingCommentId] = useState<string | null>(null);
 
   // Supabase Database Setup State
-  const [sbUrl, setSbUrl] = useState(supabaseConfig.url);
-  const [sbKey, setSbKey] = useState(supabaseConfig.anonKey);
+  const [sbUrl, setSbUrl] = useState(() => safeSbConfig.url || '');
+  const [sbKey, setSbKey] = useState(() => safeSbConfig.anonKey || '');
   const [copiedSql, setCopiedSql] = useState(false);
   const [sbSuccess, setSbSuccess] = useState('');
 
-  if (!isOpen) return null;
+  React.useEffect(() => {
+    if (supabaseConfig) {
+      setSbUrl(supabaseConfig.url || '');
+      setSbKey(supabaseConfig.anonKey || '');
+    }
+  }, [supabaseConfig]);
 
   // Login handler
   const handleLogin = (e: React.FormEvent) => {
@@ -404,14 +419,14 @@ export const AdminModal: React.FC<AdminModalProps> = ({
   };
 
   const handleCopySitemapXml = () => {
-    const xml = generateSitemapXml(posts);
+    const xml = generateSitemapXml(safePosts);
     navigator.clipboard.writeText(xml);
     setCopiedSitemap(true);
     setTimeout(() => setCopiedSitemap(false), 2500);
   };
 
   const handleDownloadSitemapClick = () => {
-    const xml = generateSitemapXml(posts);
+    const xml = generateSitemapXml(safePosts);
     downloadSitemapFile(xml);
   };
 
@@ -426,17 +441,19 @@ export const AdminModal: React.FC<AdminModalProps> = ({
       date: string;
     }> = [];
 
-    posts.forEach((p) => {
-      if (p.comments && p.comments.length > 0) {
+    safePosts.forEach((p) => {
+      if (p && p.comments && Array.isArray(p.comments) && p.comments.length > 0) {
         p.comments.forEach((c) => {
-          list.push({
-            postId: p.id,
-            postTitle: getPostTitle(p, 'en') || p.title,
-            commentId: c.id,
-            author: c.author || 'User',
-            text: c.text_en || c.text || c.text_am || '',
-            date: c.date_en || c.date || 'Recent',
-          });
+          if (c) {
+            list.push({
+              postId: p.id,
+              postTitle: getPostTitle(p, 'en') || p.title || 'Post',
+              commentId: c.id,
+              author: c.author || 'User',
+              text: c.text_en || c.text || c.text_am || '',
+              date: c.date_en || c.date || 'Recent',
+            });
+          }
         });
       }
     });
@@ -449,7 +466,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
         c.text.toLowerCase().includes(q) ||
         c.postTitle.toLowerCase().includes(q)
     );
-  }, [posts, commentSearch]);
+  }, [safePosts, commentSearch]);
 
   const handleDeleteCommentClick = async (postId: string, commentId: string) => {
     if (!onDeleteComment) return;
@@ -477,32 +494,35 @@ export const AdminModal: React.FC<AdminModalProps> = ({
 
   // Filtered published content for Content Studio
   const filteredPosts = useMemo(() => {
-    return posts.filter((p) => {
+    return safePosts.filter((p) => {
+      if (!p) return false;
       const matchCat =
         contentCategoryFilter === 'all' ||
         p.category === contentCategoryFilter ||
-        p.category.toLowerCase().includes(contentCategoryFilter.toLowerCase());
+        (p.category && p.category.toLowerCase().includes(contentCategoryFilter.toLowerCase()));
 
       if (!matchCat) return false;
 
       if (!contentSearch.trim()) return true;
       const q = contentSearch.toLowerCase();
       const title = (p.title_en || p.title || '').toLowerCase();
-      return title.includes(q) || p.category.toLowerCase().includes(q) || p.type.toLowerCase().includes(q);
+      return title.includes(q) || (p.category && p.category.toLowerCase().includes(q)) || (p.type && p.type.toLowerCase().includes(q));
     });
-  }, [posts, contentSearch, contentCategoryFilter]);
+  }, [safePosts, contentSearch, contentCategoryFilter]);
 
-  // Analytics Metrics Calculation
-  const totalPostsCount = posts.length;
-  const appCount = posts.filter((p) => p.type === 'app').length;
-  const articleCount = posts.filter((p) => p.type === 'article').length;
-  const videoCount = posts.filter((p) => p.type === 'video').length;
-  const pdfCount = posts.filter((p) => p.type === 'pdf').length;
-  const totalCommentsCount = posts.reduce((sum, p) => sum + (p.comments ? p.comments.length : 0), 0);
-  const activeSlotsCount = Object.values(currentAdSettings.slots).filter(Boolean).length;
+  // Analytics Metrics Calculation (guarded against undefined/null)
+  const totalPostsCount = safePosts.length;
+  const appCount = safePosts.filter((p) => p && p.type === 'app').length;
+  const articleCount = safePosts.filter((p) => p && p.type === 'article').length;
+  const videoCount = safePosts.filter((p) => p && p.type === 'video').length;
+  const pdfCount = safePosts.filter((p) => p && p.type === 'pdf').length;
+  const totalCommentsCount = safePosts.reduce((sum, p) => sum + (p && p.comments ? p.comments.length : 0), 0);
+  const activeSlotsCount = Object.values(currentAdSettings?.slots || {}).filter(Boolean).length;
+
+  if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/85 backdrop-blur-md animate-in fade-in duration-200 overflow-y-auto">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center p-2 sm:p-4 bg-slate-950/85 backdrop-blur-md animate-in fade-in duration-200 overflow-y-auto">
       <div className="relative w-full max-w-4xl max-h-[94vh] flex flex-col rounded-3xl bg-[#0B1120] border border-slate-800 text-slate-100 shadow-2xl overflow-hidden my-auto">
         {/* Top Header Bar */}
         <div className="px-4 py-3 bg-[#111A2E] border-b border-slate-800/90 flex items-center justify-between shrink-0">
@@ -517,12 +537,12 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                 </h2>
                 <span
                   className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                    supabaseConfig.isConnected
+                    safeSbConfig.isConnected
                       ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
                       : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
                   }`}
                 >
-                  {supabaseConfig.isConnected ? 'Live DB' : 'Offline Mode'}
+                  {safeSbConfig.isConnected ? 'Live DB' : 'Offline Mode'}
                 </span>
               </div>
               <p className="text-[10px] text-slate-400">
@@ -2057,12 +2077,12 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                       </div>
                       <span
                         className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                          supabaseConfig.isConnected
+                          safeSbConfig.isConnected
                             ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
                             : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
                         }`}
                       >
-                        {supabaseConfig.isConnected ? 'Connected & Live' : 'Offline Storage Mode'}
+                        {safeSbConfig.isConnected ? 'Connected & Live' : 'Offline Storage Mode'}
                       </span>
                     </div>
 

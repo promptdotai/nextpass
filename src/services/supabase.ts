@@ -1,5 +1,5 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import { PostItem, CommentItem, SupabaseConfig, UniversalAdSettings, DEFAULT_AD_SETTINGS } from '../types';
+import { PostItem, CommentItem, SupabaseConfig, UniversalAdSettings, DEFAULT_AD_SETTINGS, normalizeAdSettings } from '../types';
 import { INITIAL_POSTS } from '../data/initialData';
 
 const STORAGE_KEYS = {
@@ -304,11 +304,10 @@ export const fetchAdSettings = async (): Promise<UniversalAdSettings> => {
         .single();
 
       if (!error && data && data.settings) {
-        return {
-          ...DEFAULT_AD_SETTINGS,
-          ...(data.settings as UniversalAdSettings),
+        return normalizeAdSettings({
+          ...(typeof data.settings === 'object' ? data.settings : {}),
           updatedAt: data.updated_at || new Date().toISOString(),
-        };
+        });
       }
     } catch (err) {
       console.warn('Supabase fetchAdSettings failed, checking local storage:', err);
@@ -319,10 +318,7 @@ export const fetchAdSettings = async (): Promise<UniversalAdSettings> => {
     const raw = localStorage.getItem(STORAGE_KEYS.AD_SETTINGS);
     if (raw) {
       const parsed = JSON.parse(raw);
-      return {
-        ...DEFAULT_AD_SETTINGS,
-        ...parsed,
-      };
+      return normalizeAdSettings(parsed);
     }
   } catch {
     // fallback

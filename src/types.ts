@@ -318,3 +318,63 @@ export const DEFAULT_AD_SETTINGS: UniversalAdSettings = {
   },
   updatedAt: new Date().toISOString(),
 };
+
+/**
+ * Deep normalization for UniversalAdSettings. Guarantees that every nested object
+ * (mobileAds, webScripts, customSponsor, slots, guard) is defined and fully populated
+ * even when loaded from legacy database records, localStorage, or partial updates.
+ */
+export function normalizeAdSettings(raw: unknown): UniversalAdSettings {
+  const base = DEFAULT_AD_SETTINGS;
+  if (!raw || typeof raw !== 'object') return base;
+  const obj = raw as Record<string, unknown>;
+
+  const mobileAds = (obj.mobileAds || obj.appAds || {}) as Record<string, unknown>;
+  const webScripts = (obj.webScripts || obj.webAds || {}) as Record<string, unknown>;
+  const customSponsor = (obj.customSponsor || obj.directAds || {}) as Record<string, unknown>;
+  const slots = (obj.slots || {}) as Record<string, unknown>;
+  const guard = (obj.guard || {}) as Record<string, unknown>;
+
+  return {
+    enabled: obj.enabled !== undefined ? Boolean(obj.enabled) : base.enabled,
+    networkMode: (obj.networkMode as AdNetworkMode) || base.networkMode,
+    mobileAds: {
+      appId: typeof mobileAds.appId === 'string' ? mobileAds.appId : base.mobileAds.appId,
+      bannerAdUnitId: typeof mobileAds.bannerAdUnitId === 'string' ? mobileAds.bannerAdUnitId : base.mobileAds.bannerAdUnitId,
+      interstitialAdUnitId: typeof mobileAds.interstitialAdUnitId === 'string' ? mobileAds.interstitialAdUnitId : base.mobileAds.interstitialAdUnitId,
+      nativeAdUnitId: typeof mobileAds.nativeAdUnitId === 'string' ? mobileAds.nativeAdUnitId : base.mobileAds.nativeAdUnitId,
+      rewardedAdUnitId: typeof mobileAds.rewardedAdUnitId === 'string' ? mobileAds.rewardedAdUnitId : base.mobileAds.rewardedAdUnitId,
+    },
+    webScripts: {
+      topStickyBannerScript: typeof webScripts.topStickyBannerScript === 'string' ? webScripts.topStickyBannerScript : (typeof webScripts.topStickyBanner === 'string' ? webScripts.topStickyBanner : base.webScripts.topStickyBannerScript),
+      inFeedNativeScript: typeof webScripts.inFeedNativeScript === 'string' ? webScripts.inFeedNativeScript : (typeof webScripts.inFeedNative === 'string' ? webScripts.inFeedNative : base.webScripts.inFeedNativeScript),
+      postDetailTopScript: typeof webScripts.postDetailTopScript === 'string' ? webScripts.postDetailTopScript : (typeof webScripts.postDetailTop === 'string' ? webScripts.postDetailTop : base.webScripts.postDetailTopScript),
+      postDetailBottomScript: typeof webScripts.postDetailBottomScript === 'string' ? webScripts.postDetailBottomScript : (typeof webScripts.postDetailBottom === 'string' ? webScripts.postDetailBottom : base.webScripts.postDetailBottomScript),
+      downloadCountdownScript: typeof webScripts.downloadCountdownScript === 'string' ? webScripts.downloadCountdownScript : (typeof webScripts.downloadPageScript === 'string' ? webScripts.downloadPageScript : base.webScripts.downloadCountdownScript),
+    },
+    customSponsor: {
+      bannerImageUrl: typeof customSponsor.bannerImageUrl === 'string' ? customSponsor.bannerImageUrl : base.customSponsor.bannerImageUrl,
+      title: typeof customSponsor.title === 'string' ? customSponsor.title : base.customSponsor.title,
+      description: typeof customSponsor.description === 'string' ? customSponsor.description : (typeof customSponsor.altText === 'string' ? customSponsor.altText : base.customSponsor.description),
+      ctaText: typeof customSponsor.ctaText === 'string' ? customSponsor.ctaText : base.customSponsor.ctaText,
+      targetUrl: typeof customSponsor.targetUrl === 'string' ? customSponsor.targetUrl : base.customSponsor.targetUrl,
+      badgeText: typeof customSponsor.badgeText === 'string' ? customSponsor.badgeText : base.customSponsor.badgeText,
+    },
+    slots: {
+      topStickyBanner: slots.topStickyBanner !== undefined ? Boolean(slots.topStickyBanner) : base.slots.topStickyBanner,
+      inFeedNative: slots.inFeedNative !== undefined ? Boolean(slots.inFeedNative) : base.slots.inFeedNative,
+      postDetailTop: slots.postDetailTop !== undefined ? Boolean(slots.postDetailTop) : base.slots.postDetailTop,
+      postDetailBottom: slots.postDetailBottom !== undefined ? Boolean(slots.postDetailBottom) : base.slots.postDetailBottom,
+      downloadCountdown: slots.downloadCountdown !== undefined ? Boolean(slots.downloadCountdown) : (slots.downloadInterstitial !== undefined ? Boolean(slots.downloadInterstitial) : base.slots.downloadCountdown),
+      interstitialOnDownload: slots.interstitialOnDownload !== undefined ? Boolean(slots.interstitialOnDownload) : (slots.downloadInterstitial !== undefined ? Boolean(slots.downloadInterstitial) : base.slots.interstitialOnDownload),
+      interstitialOnPdf: slots.interstitialOnPdf !== undefined ? Boolean(slots.interstitialOnPdf) : (slots.pdfReaderBanner !== undefined ? Boolean(slots.pdfReaderBanner) : base.slots.interstitialOnPdf),
+    },
+    guard: {
+      inFeedFrequency: typeof guard.inFeedFrequency === 'number' ? guard.inFeedFrequency : base.guard.inFeedFrequency,
+      interstitialCooldownSeconds: typeof guard.interstitialCooldownSeconds === 'number' ? guard.interstitialCooldownSeconds : base.guard.interstitialCooldownSeconds,
+      interstitialClickCooldown: typeof guard.interstitialClickCooldown === 'number' ? guard.interstitialClickCooldown : base.guard.interstitialClickCooldown,
+    },
+    updatedAt: typeof obj.updatedAt === 'string' ? obj.updatedAt : (typeof obj.updated_at === 'string' ? obj.updated_at : base.updatedAt),
+  };
+}
+

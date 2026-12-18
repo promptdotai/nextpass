@@ -12,8 +12,8 @@ const LANGUAGES = ['en', 'am', 'om', 'ti', 'ar'] as const;
 export function generateSitemapXml(posts: PostItem[] = [], baseUrl = BASE_CANONICAL_URL): string {
   const currentDate = new Date().toISOString().split('T')[0];
 
-  const escapeXml = (unsafe: string): string => {
-    return unsafe.replace(/[<>&'"]/g, (c) => {
+  const escapeXml = (unsafe: unknown): string => {
+    return String(unsafe ?? '').replace(/[<>&'"]/g, (c) => {
       switch (c) {
         case '<': return '&lt;';
         case '>': return '&gt;';
@@ -148,10 +148,10 @@ ${renderHreflangs('/contact')}
   <!-- 6. Published Articles, Apps, Guides & Media Posts -->
 `;
 
-  posts.forEach((post) => {
+  (posts || []).filter((p) => Boolean(p && p.id)).forEach((post) => {
     const postDate = post.created_at || currentDate;
     const postPriority = post.is_featured ? '0.90' : post.is_trending ? '0.85' : '0.80';
-    const postPath = `/post/${encodeURIComponent(post.id)}`;
+    const postPath = `/post/${encodeURIComponent(String(post.id))}`;
 
     xml += `  <url>
     <loc>${baseUrl}${escapeXml(postPath)}</loc>

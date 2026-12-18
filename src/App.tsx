@@ -41,12 +41,26 @@ import { ScrollToTopButton } from './components/ScrollToTopButton';
 import { InstallAppBanner } from './components/InstallAppBanner';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { useDynamicSeo } from './hooks/useDynamicSeo';
+import { INITIAL_POSTS } from './data/initialData';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { useSwipeableTabs } from './hooks/useSwipeableTabs';
-import { generateSitemapXml, downloadSitemapFile } from './utils/sitemapGenerator';
+
+const isPathAdmin = (): boolean => {
+  if (typeof window === 'undefined') return false;
+  const path = window.location.pathname.toLowerCase();
+  const searchParams = new URLSearchParams(window.location.search);
+  const hash = window.location.hash.toLowerCase();
+  return path === '/admin' || path === '/admin/' || searchParams.get('admin') === 'true' || hash === '#admin';
+};
 
 export default function App() {
-  // Splash Screen state
-  const [showSplash, setShowSplash] = useState(true);
+  // Splash Screen state - immediately disabled for direct /admin route navigation
+  const [showSplash, setShowSplash] = useState<boolean>(() => {
+    if (typeof window !== 'undefined' && isPathAdmin()) {
+      return false;
+    }
+    return true;
+  });
 
   // Language & Localization state (5 languages: English default, Arabic RTL)
   const [currentLang, setCurrentLang] = useState<Language>(() => {
@@ -101,7 +115,7 @@ export default function App() {
   // Modals state
   const [selectedPost, setSelectedPost] = useState<PostItem | null>(null);
   const [readingPdfPost, setReadingPdfPost] = useState<PostItem | null>(null);
-  const [isAdminOpen, setIsAdminOpen] = useState(false);
+  const [isAdminOpen, setIsAdminOpen] = useState<boolean>(() => isPathAdmin());
   const [legalModal, setLegalModal] = useState<{
     isOpen: boolean;
     tab: LegalTabType;
@@ -469,16 +483,21 @@ export default function App() {
     try {
       setIsLoading(true);
       const data = await fetchPosts();
-      setPosts(data);
-      syncRouteWithState(data);
+      const safeData = Array.isArray(data) && data.length > 0 ? data : INITIAL_POSTS;
+      setPosts(safeData);
+      syncRouteWithState(safeData);
     } catch (e) {
       console.error('Failed to load posts:', e);
+      setPosts(INITIAL_POSTS);
+      syncRouteWithState(INITIAL_POSTS);
     } finally {
       setIsLoading(false);
     }
   };
 
   useEffect(() => {
+    // Run immediate route sync on initial page mount (handles /admin, /privacy, etc. before network resolves)
+    syncRouteWithState([]);
     loadPosts();
   }, []);
 
@@ -799,19 +818,21 @@ export default function App() {
         />
 
         {/* Protected Admin Modal (Accessible via 5 taps on user icon or secret route /admin) */}
-        <AdminModal
-          isOpen={isAdminOpen}
-          onClose={handleCloseAdmin}
-          posts={posts}
-          onSavePost={handleSavePost}
-          onDeletePost={handleDeletePost}
-          supabaseConfig={supabaseConfig}
-          onUpdateSupabaseConfig={handleUpdateSupabaseConfig}
-          adSettings={adSettings}
-          onUpdateAdSettings={handleUpdateAdSettings}
-          onDeleteComment={handleDeleteComment}
-          t={t}
-        />
+        <ErrorBoundary fallbackTitle="Nextpass Admin Studio Console">
+          <AdminModal
+            isOpen={isAdminOpen}
+            onClose={handleCloseAdmin}
+            posts={posts}
+            onSavePost={handleSavePost}
+            onDeletePost={handleDeletePost}
+            supabaseConfig={supabaseConfig}
+            onUpdateSupabaseConfig={handleUpdateSupabaseConfig}
+            adSettings={adSettings}
+            onUpdateAdSettings={handleUpdateAdSettings}
+            onDeleteComment={handleDeleteComment}
+            t={t}
+          />
+        </ErrorBoundary>
 
         {/* Monetization / Interstitial Ad Modal */}
         <InterstitialAdModal

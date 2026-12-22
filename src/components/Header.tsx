@@ -19,6 +19,7 @@ import { Language, SupabaseConfig, TranslationDictionary } from '../types';
 import { LANGUAGES } from '../services/translations';
 import { LegalTabType } from './LegalModal';
 import { usePWAInstall } from '../hooks/usePWAInstall';
+import { InstallGuideModal } from './InstallGuideModal';
 
 interface HeaderProps {
   searchQuery: string;
@@ -49,8 +50,25 @@ export const Header: React.FC<HeaderProps> = ({
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [isSearchExpanded, setIsSearchExpanded] = useState(false);
   const [profileTapCount, setProfileTapCount] = useState(0);
+  const [showInstallGuide, setShowInstallGuide] = useState(false);
 
-  const { isInstallable, isInstalled, promptInstall } = usePWAInstall();
+  const { isInstallable, isInstalled, isIOS, promptInstall } = usePWAInstall();
+
+  const handleInstallClick = async () => {
+    setIsProfileMenuOpen(false);
+    if (isInstalled) {
+      setShowInstallGuide(true);
+      return;
+    }
+    if (isInstallable) {
+      const success = await promptInstall();
+      if (!success) {
+        setShowInstallGuide(true);
+      }
+    } else {
+      setShowInstallGuide(true);
+    }
+  };
 
   // Profile icon 5-tap detection to unlock Admin directly
   const handleProfileTap = () => {
@@ -165,9 +183,14 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
 
             {/* PWA Install Button (when install prompt is ready) */}
-            {isInstallable && (
+            {isInstallable && !isInstalled && (
               <button
-                onClick={promptInstall}
+                onClick={async () => {
+                  const success = await promptInstall();
+                  if (!success) {
+                    setShowInstallGuide(true);
+                  }
+                }}
                 className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-md shadow-blue-500/25 active:scale-[0.96] transition-all animate-pulse"
                 title="Install Nextpass App"
               >
@@ -219,23 +242,16 @@ export const Header: React.FC<HeaderProps> = ({
                     {/* PWA / App Install option */}
                     <div className="pt-1">
                       <button
-                        onClick={async () => {
-                          if (isInstallable) {
-                            await promptInstall();
-                          }
-                          setIsProfileMenuOpen(false);
-                        }}
-                        className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs text-blue-600 dark:text-blue-400 bg-blue-50/60 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors font-medium"
+                        onClick={handleInstallClick}
+                        className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs text-blue-600 dark:text-blue-400 bg-blue-50/60 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors font-medium active:scale-[0.98]"
                       >
                         <div className="flex items-center gap-2">
                           <Smartphone className="w-3.5 h-3.5 shrink-0" />
                           <span>{isInstalled ? 'App Installed' : 'Install Nextpass (APK/PWA)'}</span>
                         </div>
-                        {isInstallable && (
-                          <span className="text-[9px] px-1.5 py-0.5 rounded-md bg-blue-600 text-white font-bold">
-                            Install
-                          </span>
-                        )}
+                        <span className="text-[9px] px-1.5 py-0.5 rounded-md bg-blue-600 text-white font-bold">
+                          {isInstalled ? 'Open' : isInstallable ? 'Install' : 'How To'}
+                        </span>
                       </button>
                     </div>
 
@@ -343,6 +359,17 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         )}
       </div>
+
+      {/* 2-Step PWA / APK Install Guide Modal */}
+      <InstallGuideModal
+        isOpen={showInstallGuide}
+        onClose={() => setShowInstallGuide(false)}
+        currentLang={currentLang}
+        isIOS={isIOS}
+        isInstallable={isInstallable}
+        isInstalled={isInstalled}
+        onDirectInstall={promptInstall}
+      />
     </header>
   );
 };

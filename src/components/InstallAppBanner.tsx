@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Download, X, Share, PlusSquare } from 'lucide-react';
+import { Download, X } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { TranslationDictionary, Language } from '../types';
+import { InstallGuideModal } from './InstallGuideModal';
 
 interface InstallAppBannerProps {
   t: TranslationDictionary;
@@ -11,7 +12,7 @@ interface InstallAppBannerProps {
 export const InstallAppBanner: React.FC<InstallAppBannerProps> = ({ currentLang }) => {
   const { isInstallable, isInstalled, isIOS, promptInstall } = usePWAInstall();
   const [isDismissed, setIsDismissed] = useState(true);
-  const [showGuideModal, setShowGuideModal] = useState<'ios' | 'desktop' | null>(null);
+  const [showGuideModal, setShowGuideModal] = useState(false);
 
   useEffect(() => {
     // Check if dismissed recently (persisted for 24 hours)
@@ -46,11 +47,11 @@ export const InstallAppBanner: React.FC<InstallAppBannerProps> = ({ currentLang 
       const success = await promptInstall();
       if (success) {
         setIsDismissed(true);
+      } else {
+        setShowGuideModal(true);
       }
-    } else if (isIOS) {
-      setShowGuideModal('ios');
     } else {
-      setShowGuideModal('desktop');
+      setShowGuideModal(true);
     }
   };
 
@@ -183,43 +184,16 @@ export const InstallAppBanner: React.FC<InstallAppBannerProps> = ({ currentLang 
         </div>
       </aside>
 
-      {/* Guided In-App Installation Modal (iOS & Desktop) */}
-      {showGuideModal && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-sm rounded-3xl bg-white dark:bg-[#151F32] p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="font-bold text-sm sm:text-base text-slate-900 dark:text-white flex items-center gap-2">
-                <Share className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                <span>{showGuideModal === 'ios' ? copy.iosTitle : copy.desktopTitle}</span>
-              </h3>
-              <button
-                onClick={() => setShowGuideModal(null)}
-                className="p-1.5 rounded-full text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="space-y-3 text-xs text-slate-600 dark:text-slate-300">
-              <div className="flex items-start gap-2.5 p-3 rounded-2xl bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200/50 dark:border-blue-800/50">
-                <Share className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
-                <span>{showGuideModal === 'ios' ? copy.iosStep1 : copy.desktopStep1}</span>
-              </div>
-              <div className="flex items-start gap-2.5 p-3 rounded-2xl bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200/50 dark:border-blue-800/50">
-                <PlusSquare className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
-                <span>{showGuideModal === 'ios' ? copy.iosStep2 : copy.desktopStep2}</span>
-              </div>
-            </div>
-
-            <button
-              onClick={() => setShowGuideModal(null)}
-              className="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-md shadow-blue-600/30 transition-all active:scale-95"
-            >
-              {copy.close}
-            </button>
-          </div>
-        </div>
-      )}
+      {/* Guided In-App Installation Modal */}
+      <InstallGuideModal
+        isOpen={showGuideModal}
+        onClose={() => setShowGuideModal(false)}
+        currentLang={currentLang}
+        isIOS={isIOS}
+        isInstallable={isInstallable}
+        isInstalled={isInstalled}
+        onDirectInstall={promptInstall}
+      />
     </>
   );
 };

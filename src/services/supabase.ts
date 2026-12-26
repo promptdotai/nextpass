@@ -1,84 +1,19 @@
-import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import { PostItem, CommentItem, SupabaseConfig, UniversalAdSettings, DEFAULT_AD_SETTINGS, normalizeAdSettings } from '../types';
+import { PostItem, CommentItem, UniversalAdSettings, DEFAULT_AD_SETTINGS, normalizeAdSettings } from '../types';
 import { INITIAL_POSTS } from '../data/initialData';
+import {
+  getSupabaseClient,
+  getSupabaseConfig,
+  saveSupabaseConfig,
+  supabase,
+} from '../lib/supabase';
+
+export { getSupabaseClient, getSupabaseConfig, saveSupabaseConfig, supabase };
+export const initSupabaseClient = getSupabaseClient;
 
 const STORAGE_KEYS = {
   POSTS: 'nextpass_posts_feed_v5',
-  SUPABASE_CONFIG: 'nextpass_supabase_config_v1',
   AD_SETTINGS: 'nextpass_universal_ad_settings_v2',
 };
-
-// Retrieve saved config or default env vars
-export const getSupabaseConfig = (): SupabaseConfig => {
-  const saved = localStorage.getItem(STORAGE_KEYS.SUPABASE_CONFIG);
-  if (saved) {
-    try {
-      const parsed = JSON.parse(saved);
-      if (parsed && typeof parsed.url === 'string') {
-        return parsed;
-      }
-    } catch {
-      // fallback
-    }
-  }
-
-  let envUrl = '';
-  let envKey = '';
-  try {
-    envUrl = (import.meta.env?.VITE_SUPABASE_URL as string) || '';
-    envKey = (import.meta.env?.VITE_SUPABASE_ANON_KEY as string) || '';
-  } catch {
-    // Fallback if import.meta.env is not available
-  }
-
-  const isValidUrl = Boolean(envUrl && (envUrl.startsWith('http://') || envUrl.startsWith('https://')));
-
-  return {
-    url: envUrl,
-    anonKey: envKey,
-    isConnected: Boolean(isValidUrl && envKey),
-  };
-};
-
-export const saveSupabaseConfig = (url: string, anonKey: string): void => {
-  const cleanUrl = url.trim();
-  const cleanKey = anonKey.trim();
-  const isValidUrl = Boolean(cleanUrl && (cleanUrl.startsWith('http://') || cleanUrl.startsWith('https://')));
-
-  const config: SupabaseConfig = {
-    url: cleanUrl,
-    anonKey: cleanKey,
-    isConnected: Boolean(isValidUrl && cleanKey),
-  };
-  localStorage.setItem(STORAGE_KEYS.SUPABASE_CONFIG, JSON.stringify(config));
-  initSupabaseClient();
-};
-
-let supabaseClient: SupabaseClient | null = null;
-
-export const initSupabaseClient = (): SupabaseClient | null => {
-  const config = getSupabaseConfig();
-  if (config.url && config.anonKey && (config.url.startsWith('http://') || config.url.startsWith('https://'))) {
-    try {
-      supabaseClient = createClient(config.url, config.anonKey, {
-        auth: {
-          persistSession: true,
-          autoRefreshToken: true,
-        },
-      });
-      return supabaseClient;
-    } catch (err) {
-      console.warn('Failed to initialize Supabase client, falling back to local store:', err);
-      supabaseClient = null;
-    }
-  } else {
-    supabaseClient = null;
-  }
-  return supabaseClient;
-};
-
-// Initialize once
-initSupabaseClient();
 
 // Local Storage helpers
 const getLocalData = <T>(key: string, fallback: T[]): T[] => {
@@ -105,7 +40,7 @@ const setLocalData = <T>(key: string, data: T[]): void => {
 /* ------------------- POSTS SERVICE ------------------- */
 
 export const fetchPosts = async (): Promise<PostItem[]> => {
-  const client = initSupabaseClient();
+  const client = getSupabaseClient();
   if (client) {
     try {
       const { data, error } = await client
@@ -124,7 +59,7 @@ export const fetchPosts = async (): Promise<PostItem[]> => {
 };
 
 export const savePostItem = async (post: Partial<PostItem>): Promise<PostItem> => {
-  const client = initSupabaseClient();
+  const client = getSupabaseClient();
   const isEdit = Boolean(post.id);
   const now = new Date().toISOString();
 
@@ -223,7 +158,7 @@ export const savePostItem = async (post: Partial<PostItem>): Promise<PostItem> =
 };
 
 export const deletePostItem = async (id: string): Promise<boolean> => {
-  const client = initSupabaseClient();
+  const client = getSupabaseClient();
   if (client) {
     try {
       await client.from('posts').delete().eq('id', id);
@@ -249,7 +184,7 @@ export const addCommentToPost = async (postId: string, comment: CommentItem): Pr
     setLocalData(STORAGE_KEYS.POSTS, list);
   }
 
-  const client = initSupabaseClient();
+  const client = getSupabaseClient();
   if (client && target) {
     try {
       await client
@@ -274,7 +209,7 @@ export const deleteCommentFromPost = async (postId: string, commentId: string): 
     setLocalData(STORAGE_KEYS.POSTS, list);
   }
 
-  const client = initSupabaseClient();
+  const client = getSupabaseClient();
   if (client && target) {
     try {
       await client
@@ -294,7 +229,7 @@ export const deleteCommentFromPost = async (postId: string, commentId: string): 
 /* ------------------- UNIVERSAL AD SETTINGS SERVICE ------------------- */
 
 export const fetchAdSettings = async (): Promise<UniversalAdSettings> => {
-  const client = initSupabaseClient();
+  const client = getSupabaseClient();
   if (client) {
     try {
       const { data, error } = await client
@@ -342,7 +277,7 @@ export const saveAdSettings = async (settings: UniversalAdSettings): Promise<voi
   }
 
   // Supabase save
-  const client = initSupabaseClient();
+  const client = getSupabaseClient();
   if (client) {
     try {
       await client.from('ad_settings').upsert({
@@ -364,7 +299,7 @@ export const saveContactInquiry = async (inquiry: {
   subject: string;
   message: string;
 }): Promise<boolean> => {
-  const client = initSupabaseClient();
+  const client = getSupabaseClient();
   if (client) {
     try {
       const { error } = await client.from('contact_inquiries').insert({

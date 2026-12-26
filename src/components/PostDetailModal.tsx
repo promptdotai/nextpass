@@ -17,6 +17,8 @@ import {
   User,
   Clock,
   Sparkles,
+  Home,
+  ChevronRight,
 } from 'lucide-react';
 import {
   PostItem,
@@ -108,6 +110,13 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
   const localizedContent = getPostContent(post, currentLang);
   const localizedCategory = getLocalizedCategory(post.category, t);
   const localizedDate = getPostDate(post, currentLang);
+  const homeLabel = {
+    en: 'Home',
+    am: 'ዋና ገጽ',
+    om: 'Mana',
+    ti: 'ቀንዲ ገጽ',
+    ar: 'الرئيسية',
+  }[currentLang] || 'Home';
 
   const toggleVideoPlay = () => {
     if (!videoRef.current) return;
@@ -170,10 +179,17 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
   const wordCount = textContent.trim().split(/\s+/).filter(Boolean).length;
   const estimatedReadingTime = Math.max(1, Math.ceil(wordCount / 180));
 
-  // Filter 3 related articles / posts in same category or content type
-  const relatedPosts = (allPosts || [])
-    .filter((p) => p.id !== post.id && (p.category === post.category || p.type === post.type))
-    .slice(0, 3);
+  // Filter 3 related articles / posts in same category or fallback to others to guarantee 3 items
+  const relatedPosts = (() => {
+    const matching = (allPosts || []).filter(
+      (p) => p.id !== post.id && (p.category === post.category || p.type === post.type)
+    );
+    if (matching.length >= 3) return matching.slice(0, 3);
+    const others = (allPosts || []).filter(
+      (p) => p.id !== post.id && !matching.some((m) => m.id === p.id)
+    );
+    return [...matching, ...others].slice(0, 3);
+  })();
 
   // Font size classes based on Reading Mode selection
   const fontClasses = {
@@ -270,7 +286,26 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
           </div>
 
           {/* Body Content */}
-          <div className="p-4 sm:p-5 space-y-5 max-h-[82vh] overflow-y-auto no-scrollbar">
+          <div className="p-4 sm:p-5 space-y-4 max-h-[82vh] overflow-y-auto no-scrollbar">
+            {/* SEO Breadcrumbs (Home > Category > Post Title) */}
+            <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400 overflow-x-auto whitespace-nowrap pb-1 no-scrollbar">
+              <button
+                onClick={onClose}
+                className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors flex items-center gap-1 cursor-pointer shrink-0"
+              >
+                <Home className="w-3.5 h-3.5 text-slate-400" />
+                <span>{homeLabel}</span>
+              </button>
+              <ChevronRight className="w-3 h-3 text-slate-400 shrink-0 rtl:rotate-180" />
+              <span className="font-semibold text-blue-600 dark:text-blue-400 shrink-0 truncate max-w-[130px]">
+                {localizedCategory}
+              </span>
+              <ChevronRight className="w-3 h-3 text-slate-400 shrink-0 rtl:rotate-180" />
+              <span className="text-slate-700 dark:text-slate-300 font-medium truncate max-w-[170px]" aria-current="page">
+                {localizedTitle}
+              </span>
+            </nav>
+
             {/* 1. Media Canvas (YouTube Player, HTML5 Video, or High-Res Image) */}
             {post.type === 'video' && post.video_url ? (
               isYouTubeUrl(post.video_url) ? (
@@ -475,13 +510,18 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
               dangerouslySetInnerHTML={{ __html: localizedContent }}
             />
 
-            {/* Related Articles & Resources Section */}
+            {/* Related Articles & Resources Section (3-card SEO internal linking) */}
             {relatedPosts.length > 0 && onSelectPost && (
               <div className="pt-5 border-t border-slate-200/60 dark:border-slate-800/80 space-y-3">
-                <h4 className="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                  <span>{t.relatedArticles || 'Related Articles & Insights'}</span>
-                </h4>
+                <div className="flex items-center justify-between">
+                  <h4 className="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                    <span>{t.relatedArticles || 'Related Articles & Insights'}</span>
+                  </h4>
+                  <span className="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider">
+                    {localizedCategory}
+                  </span>
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   {relatedPosts.map((rel) => {
                     const relTitle = getPostTitle(rel, currentLang);
@@ -493,13 +533,14 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
                           onSelectPost(rel);
                           if (modalScrollRef.current) modalScrollRef.current.scrollTo({ top: 0, behavior: 'smooth' });
                         }}
-                        className="cursor-pointer group p-2.5 rounded-xl bg-slate-50 dark:bg-[#0E1626] border border-slate-200/70 dark:border-slate-800 hover:border-blue-500/50 transition-all flex sm:flex-col gap-2.5 items-center sm:items-start"
+                        className="cursor-pointer group p-2.5 rounded-xl bg-slate-50 dark:bg-[#0E1626] border border-slate-200/70 dark:border-slate-800 hover:border-blue-500/50 hover:shadow-sm transition-all flex sm:flex-col gap-2.5 items-center sm:items-start"
                       >
-                        <div className="w-14 h-14 sm:w-full sm:h-20 rounded-lg overflow-hidden bg-slate-200 dark:bg-slate-800 shrink-0">
+                        <div className="w-16 h-16 sm:w-full sm:h-20 rounded-lg overflow-hidden bg-slate-200 dark:bg-slate-800 shrink-0">
                           <img
                             src={rel.image_url}
                             alt={relTitle}
                             loading="lazy"
+                            decoding="async"
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                             onError={handleImageError}
                           />
@@ -511,6 +552,9 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
                           <h5 className="font-bold text-xs text-slate-900 dark:text-white line-clamp-2 leading-snug group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors mt-0.5">
                             {relTitle}
                           </h5>
+                          <span className="text-[10px] text-slate-400 mt-1 block">
+                            {rel.date_en || rel.date || 'Recent'}
+                          </span>
                         </div>
                       </div>
                     );

@@ -66,6 +66,33 @@ interface AdminModalProps {
 
 type AdminTab = 'overview' | 'ads' | 'content' | 'comments' | 'database' | 'seo';
 
+const ADMIN_PIN_STORAGE_KEY = 'nextpass_admin_pin_v1';
+const DEFAULT_STRONG_ADMIN_PIN = '849273';
+
+const getEnvAdminPin = (): string => {
+  try {
+    const val = (import.meta.env?.VITE_ADMIN_PIN as string | undefined) || '';
+    return val.trim();
+  } catch {
+    return '';
+  }
+};
+
+const getEffectiveAdminPin = (): string => {
+  try {
+    if (typeof window !== 'undefined') {
+      const customPin = localStorage.getItem(ADMIN_PIN_STORAGE_KEY)?.trim();
+      if (customPin && customPin.length >= 4) {
+        return customPin;
+      }
+    }
+  } catch {
+    // quiet fallback
+  }
+  const envPin = getEnvAdminPin();
+  return envPin || DEFAULT_STRONG_ADMIN_PIN;
+};
+
 export const AdminModal: React.FC<AdminModalProps> = ({
   isOpen,
   onClose,
@@ -215,6 +242,11 @@ export const AdminModal: React.FC<AdminModalProps> = ({
   const [copiedSql, setCopiedSql] = useState(false);
   const [sbSuccess, setSbSuccess] = useState('');
 
+  // Admin PIN Security Settings State
+  const [newAdminPin, setNewAdminPin] = useState('');
+  const [confirmAdminPin, setConfirmAdminPin] = useState('');
+  const [pinSaveStatus, setPinSaveStatus] = useState<{ type: 'success' | 'error'; msg: string } | null>(null);
+
   React.useEffect(() => {
     if (supabaseConfig) {
       setSbUrl(supabaseConfig.url || '');
@@ -222,15 +254,57 @@ export const AdminModal: React.FC<AdminModalProps> = ({
     }
   }, [supabaseConfig]);
 
-  // Login handler
+  // Secure Login handler (reads custom PIN -> VITE_ADMIN_PIN -> strong 6-digit default)
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanPin = pinInput.trim().toLowerCase();
-    if (['1234', 'admin123', 'nextpass', 'admin'].includes(cleanPin)) {
+    const enteredPin = pinInput.trim();
+    const expectedPin = getEffectiveAdminPin();
+    if (enteredPin && enteredPin === expectedPin) {
       setIsAuthenticated(true);
       setAuthError('');
+      setPinInput('');
     } else {
-      setAuthError('Incorrect PIN. Default access PIN is 1234');
+      setAuthError('Incorrect Admin Security PIN. Please verify your credentials.');
+    }
+  };
+
+  const handleUpdateAdminPin = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanNew = newAdminPin.trim();
+    const cleanConfirm = confirmAdminPin.trim();
+    if (cleanNew.length < 6) {
+      setPinSaveStatus({ type: 'error', msg: 'PIN must be at least 6 characters/digits for strong security.' });
+      return;
+    }
+    if (cleanNew !== cleanConfirm) {
+      setPinSaveStatus({ type: 'error', msg: 'Confirmation PIN does not match.' });
+      return;
+    }
+    try {
+      localStorage.setItem(ADMIN_PIN_STORAGE_KEY, cleanNew);
+      setNewAdminPin('');
+      setConfirmAdminPin('');
+      setPinSaveStatus({ type: 'success', msg: 'Admin Security PIN updated successfully!' });
+      setTimeout(() => setPinSaveStatus(null), 3500);
+    } catch {
+      setPinSaveStatus({ type: 'error', msg: 'Failed to save PIN to local storage.' });
+    }
+  };
+
+  const handleResetAdminPin = () => {
+    try {
+      localStorage.removeItem(ADMIN_PIN_STORAGE_KEY);
+      setNewAdminPin('');
+      setConfirmAdminPin('');
+      setPinSaveStatus({
+        type: 'success',
+        msg: getEnvAdminPin()
+          ? 'Custom PIN cleared. Using VITE_ADMIN_PIN from environment.'
+          : 'Custom PIN cleared. Reverted to system default 6-digit PIN.',
+      });
+      setTimeout(() => setPinSaveStatus(null), 3500);
+    } catch {
+      setPinSaveStatus({ type: 'error', msg: 'Failed to reset PIN.' });
     }
   };
 
@@ -388,12 +462,15 @@ export const AdminModal: React.FC<AdminModalProps> = ({
   const [gscVerificationCode, setGscVerificationCode] = useState<string>(() => {
     try {
       if (typeof window !== 'undefined') {
-        return localStorage.getItem('nextpass_gsc_verification') || '';
+        const saved = localStorage.getItem('nextpass_gsc_verification');
+        if (saved) return saved;
+        const meta = document.querySelector('meta[name="google-site-verification"]') as HTMLMetaElement | null;
+        if (meta?.content) return meta.content;
       }
     } catch {
       // quiet
     }
-    return '';
+    return 'AWPAiYZL2VzN9XITnkuXAQE6OVpZODcbnULNlUV1IBw';
   });
   const [gscSaveStatus, setGscSaveStatus] = useState<string>('');
   const [copiedSitemap, setCopiedSitemap] = useState(false);
@@ -577,7 +654,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                   type="password"
                   value={pinInput}
                   onChange={(e) => setPinInput(e.target.value)}
-                  placeholder="Enter PIN (e.g. 1234)"
+                  placeholder="Enter 6-digit Admin PIN"
                   autoFocus
                   className="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700/80 text-white placeholder-slate-500 text-center font-mono text-base tracking-widest focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none shadow-inner"
                 />
@@ -598,7 +675,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
               </button>
 
               <div className="text-[11px] text-slate-500 pt-2">
-                Default PIN: <code className="text-blue-400 font-mono font-bold">1234</code>
+                Protected by <code className="text-blue-400 font-mono">VITE_ADMIN_PIN</code> &amp; Admin Security Settings
               </div>
             </form>
           </div>
@@ -2161,6 +2238,79 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                     <pre className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-[11px] font-mono text-slate-300 max-h-48 overflow-y-auto leading-relaxed">
                       {SUPABASE_SQL_SETUP}
                     </pre>
+                  </div>
+
+                  {/* Admin Security PIN Settings Card */}
+                  <div className="p-4 sm:p-5 rounded-2xl bg-[#111A2E] border border-slate-800 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <Lock className="w-4 h-4 text-blue-400" />
+                        <div>
+                          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-200">
+                            Admin Security PIN Settings
+                          </h4>
+                          <p className="text-[11px] text-slate-400">
+                            Reads from <code className="text-blue-400">VITE_ADMIN_PIN</code> or your custom override below.
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleResetAdminPin}
+                        className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-semibold transition-colors shrink-0"
+                      >
+                        Reset to Env/Default
+                      </button>
+                    </div>
+
+                    <form onSubmit={handleUpdateAdminPin} className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                      <div>
+                        <label className="block text-slate-400 font-semibold mb-1">
+                          New Admin PIN (Min 6 characters)
+                        </label>
+                        <input
+                          type="password"
+                          value={newAdminPin}
+                          onChange={(e) => setNewAdminPin(e.target.value)}
+                          placeholder="Enter strong 6+ digit PIN"
+                          className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white font-mono text-xs focus:border-blue-500 focus:outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-slate-400 font-semibold mb-1">
+                          Confirm New Admin PIN
+                        </label>
+                        <input
+                          type="password"
+                          value={confirmAdminPin}
+                          onChange={(e) => setConfirmAdminPin(e.target.value)}
+                          placeholder="Confirm new PIN"
+                          className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white font-mono text-xs focus:border-blue-500 focus:outline-none"
+                        />
+                      </div>
+
+                      {pinSaveStatus && (
+                        <div
+                          className={`sm:col-span-2 p-2.5 rounded-xl text-xs font-semibold border ${
+                            pinSaveStatus.type === 'success'
+                              ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
+                              : 'bg-rose-500/15 border-rose-500/30 text-rose-400'
+                          }`}
+                        >
+                          {pinSaveStatus.msg}
+                        </div>
+                      )}
+
+                      <div className="sm:col-span-2">
+                        <button
+                          type="submit"
+                          className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-md shadow-blue-600/30 transition-all active:scale-[0.98]"
+                        >
+                          Update Admin PIN
+                        </button>
+                      </div>
+                    </form>
                   </div>
                 </div>
               )}

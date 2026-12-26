@@ -39,7 +39,7 @@ export function getYouTubeEmbedUrl(urlOrId: string | undefined | null): string |
   if (!videoId) return null;
   // Use privacy-enhanced domain (youtube-nocookie.com) compliant with GDPR & AdSense guidelines
   return `https://www.youtube-nocookie.com/embed/${videoId}?rel=0&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(
-    typeof window !== 'undefined' ? window.location.origin : 'https://nextpass.ai'
+    typeof window !== 'undefined' ? window.location.origin : 'https://nextpass.pages.dev'
   )}`;
 }
 

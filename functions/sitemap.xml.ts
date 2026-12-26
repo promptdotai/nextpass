@@ -22,7 +22,7 @@ interface PostRow {
   is_trending?: boolean;
 }
 
-const BASE_URL = 'https://nextpass.ai';
+const BASE_URL = 'https://nextpass.pages.dev';
 const LANGUAGES = ['en', 'am', 'om', 'ti', 'ar'] as const;
 
 const CATEGORIES = [
@@ -108,10 +108,17 @@ export const onRequestGet = async (context: {
   env: Env;
   next: () => Promise<Response>;
 }): Promise<Response> => {
-  const requestUrl = new URL(context.request.url);
-  const baseUrl = requestUrl.hostname === 'localhost' || requestUrl.hostname === '127.0.0.1'
-    ? requestUrl.origin
-    : BASE_URL;
+  let baseUrl = BASE_URL;
+  try {
+    if (context.request?.url) {
+      const origin = new URL(context.request.url).origin;
+      if (origin && origin !== 'null') {
+        baseUrl = origin;
+      }
+    }
+  } catch {
+    baseUrl = BASE_URL;
+  }
 
   const currentDate = new Date().toISOString().split('T')[0];
 

@@ -33,7 +33,7 @@ interface PostRecord {
   content_am?: string;
 }
 
-const BASE_URL = 'https://nextpass.ai';
+const BASE_URL = 'https://nextpass.pages.dev';
 
 const BOT_USER_AGENTS = [
   'googlebot',
@@ -207,12 +207,24 @@ export const onRequest = async (context: PagesContext<Env>): Promise<Response> =
   }
 
   // 4. Generate Semantic Pre-rendered HTML for Crawlers
+  let baseUrl = BASE_URL;
+  try {
+    if (request?.url) {
+      const origin = new URL(request.url).origin;
+      if (origin && origin !== 'null') {
+        baseUrl = origin;
+      }
+    }
+  } catch {
+    baseUrl = BASE_URL;
+  }
+
   const postTitle = post.title_en || post.title || 'Nextpass Article';
   const rawExcerpt = post.excerpt_en || post.excerpt || stripHtml(post.content || '').substring(0, 160);
   const postExcerpt = rawExcerpt || 'Empower your growth with Nextpass AI tools, financial resources, and startup guides.';
   const postContent = post.content_en || post.content || `<p>${postExcerpt}</p>`;
-  const postImage = post.image_url || 'https://nextpass.ai/assets/aistudio/nextpass_icon.png';
-  const postUrl = `${BASE_URL}/post/${encodeURIComponent(post.id)}`;
+  const postImage = post.image_url || `${baseUrl}/assets/aistudio/nextpass_icon.png`;
+  const postUrl = `${baseUrl}/post/${encodeURIComponent(post.id)}`;
   const postCategory = post.category || 'tech_business_blog';
   const postDate = post.created_at || new Date().toISOString();
   const authorName = post.author || 'Nextpass Editorial';
@@ -246,15 +258,15 @@ export const onRequest = async (context: PagesContext<Env>): Promise<Response> =
     author: {
       '@type': 'Organization',
       name: authorName,
-      url: BASE_URL,
+      url: baseUrl,
     },
     publisher: {
       '@type': 'Organization',
       name: 'Nextpass',
-      url: BASE_URL,
+      url: baseUrl,
       logo: {
         '@type': 'ImageObject',
-        url: `${BASE_URL}/assets/aistudio/nextpass_icon.png`,
+        url: `${baseUrl}/assets/aistudio/nextpass_icon.png`,
       },
     },
     articleSection: categoryName,
@@ -269,13 +281,13 @@ export const onRequest = async (context: PagesContext<Env>): Promise<Response> =
         '@type': 'ListItem',
         position: 1,
         name: 'Home',
-        item: `${BASE_URL}/`,
+        item: `${baseUrl}/`,
       },
       {
         '@type': 'ListItem',
         position: 2,
         name: categoryName,
-        item: `${BASE_URL}/category?cat=${postCategory}`,
+        item: `${baseUrl}/category?cat=${postCategory}`,
       },
       {
         '@type': 'ListItem',
@@ -346,12 +358,12 @@ ${JSON.stringify(schemaBreadcrumb, null, 2)}
 </head>
 <body>
   <header>
-    <a href="${BASE_URL}/">Nextpass</a>
+    <a href="${baseUrl}/">Nextpass</a>
   </header>
   <nav aria-label="Breadcrumb">
     <ol>
-      <li><a href="${BASE_URL}/">Home</a> &gt; </li>
-      <li><a href="${BASE_URL}/category?cat=${escapeHtml(postCategory)}">${escapeHtml(categoryName)}</a> &gt; </li>
+      <li><a href="${baseUrl}/">Home</a> &gt; </li>
+      <li><a href="${baseUrl}/category?cat=${escapeHtml(postCategory)}">${escapeHtml(categoryName)}</a> &gt; </li>
       <li aria-current="page">${escapeHtml(postTitle)}</li>
     </ol>
   </nav>

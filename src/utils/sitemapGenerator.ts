@@ -5,11 +5,16 @@
 
 import { PostItem } from '../types';
 
-export const BASE_CANONICAL_URL = 'https://nextpass.ai';
+export const BASE_CANONICAL_URL = 'https://nextpass.pages.dev';
 
 const LANGUAGES = ['en', 'am', 'om', 'ti', 'ar'] as const;
 
-export function generateSitemapXml(posts: PostItem[] = [], baseUrl = BASE_CANONICAL_URL): string {
+export function generateSitemapXml(
+  posts: PostItem[] = [],
+  baseUrl = (typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null'
+    ? window.location.origin
+    : BASE_CANONICAL_URL)
+): string {
   const currentDate = new Date().toISOString().split('T')[0];
 
   const escapeXml = (unsafe: unknown): string => {

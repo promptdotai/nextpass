@@ -2313,7 +2313,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                     <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between text-xs">
                       <div className="flex items-center gap-2 text-slate-300 font-mono text-[11px]">
                         <span className="text-slate-500">Live URL:</span>
-                        <span className="text-blue-400 underline">https://nextpass.ai/sitemap.xml</span>
+                        <span className="text-blue-400 underline">https://nextpass.pages.dev/sitemap.xml</span>
                       </div>
                       <a
                         href="/sitemap.xml"

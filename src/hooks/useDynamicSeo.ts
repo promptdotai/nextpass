@@ -22,8 +22,11 @@ interface UseDynamicSeoProps {
 const DEFAULT_TITLE = 'Nextpass – AI Tools, Business & Finance Hub & Startup Guides';
 const DEFAULT_DESC =
   'Empower your growth with Nextpass. Discover top AI tools, digital finance resources, startup guides, and verified Android APKs across 5 languages.';
-const DEFAULT_IMAGE = 'https://nextpass.ai/assets/aistudio/nextpass_icon.png';
-const BASE_URL = 'https://nextpass.ai';
+const BASE_URL =
+  typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null'
+    ? window.location.origin
+    : 'https://nextpass.pages.dev';
+const DEFAULT_IMAGE = `${BASE_URL}/assets/aistudio/nextpass_icon.png`;
 
 function updateMetaTag(attrName: 'name' | 'property', attrValue: string, content: string) {
   let element = document.querySelector(`meta[${attrName}="${attrValue}"]`) as HTMLMetaElement | null;

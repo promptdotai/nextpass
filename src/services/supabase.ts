@@ -661,6 +661,6 @@ INSERT INTO public.site_settings (key, value, metadata, updated_at)
 VALUES 
   ('google_search_console_token', '', '{"description": "Google Search Console HTML Verification Token"}'::jsonb, NOW()),
   ('site_name', 'Nextpass', '{"description": "Application Brand Name"}'::jsonb, NOW()),
-  ('canonical_url', 'https://nextpass.ai', '{"description": "Primary Canonical URL"}'::jsonb, NOW())
+  ('canonical_url', 'https://nextpass.pages.dev', '{"description": "Primary Canonical URL"}'::jsonb, NOW())
 ON CONFLICT (key) DO NOTHING;
 `;

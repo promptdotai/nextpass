@@ -85,11 +85,11 @@ export default function App() {
   const t = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
   const isRtl = currentLang === 'ar';
 
-  // Theme state: Crisp White (#FFFFFF) & Royal Blue signature aesthetic, with Dark Mode toggle
+  // Theme state: Warm Editorial Alabaster (#F5F4EF) default with Warm Charcoal Dark Mode toggle
   const [isDark, setIsDark] = useState<boolean>(() => {
     const saved = localStorage.getItem('nextpass_theme');
     if (saved) return saved === 'dark';
-    return false; // Crisp White default aesthetic
+    return false;
   });
 
   // Navigation state (4 main tabs: recent, category, video_pdf, favorite)
@@ -308,14 +308,41 @@ export default function App() {
     localStorage.setItem('nextpass_lang', currentLang);
   }, [currentLang, isRtl]);
 
-  // Sync theme class on root
+  // Sync theme class on root, mobile theme-color meta tag, and Capacitor Android StatusBar
   useEffect(() => {
+    const headerColor = isDark ? '#262522' : '#EAE8E1';
+
     if (isDark) {
       document.documentElement.classList.add('dark');
       localStorage.setItem('nextpass_theme', 'dark');
     } else {
       document.documentElement.classList.remove('dark');
       localStorage.setItem('nextpass_theme', 'light');
+    }
+
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) {
+      themeMeta.setAttribute('content', headerColor);
+    }
+
+    try {
+      const capStatusBar = (window as unknown as {
+        Capacitor?: {
+          Plugins?: {
+            StatusBar?: {
+              setBackgroundColor?: (opts: { color: string }) => Promise<void> | void;
+              setStyle?: (opts: { style: string }) => Promise<void> | void;
+            };
+          };
+        };
+      }).Capacitor?.Plugins?.StatusBar;
+
+      if (capStatusBar) {
+        capStatusBar.setBackgroundColor?.({ color: headerColor });
+        capStatusBar.setStyle?.({ style: isDark ? 'DARK' : 'LIGHT' });
+      }
+    } catch {
+      // Non-Capacitor browser fallback
     }
   }, [isDark]);
 
@@ -666,9 +693,9 @@ export default function App() {
 
   return (
     <div
-      className="min-h-screen bg-[#F8FAFC] dark:bg-[#0B1120] text-slate-900 dark:text-slate-100 flex flex-col items-center transition-colors duration-200 antialiased overflow-x-hidden selection:bg-blue-600 selection:text-white"
+      className="min-h-screen bg-[#F5F4EF] dark:bg-[#1C1B19] text-[#1A1918] dark:text-[#F0EFEA] flex flex-col items-center transition-colors duration-200 antialiased overflow-x-hidden selection:bg-[#D97757] selection:text-white"
     >
-      {/* 1. Splash Screen with centered futuristic upward-arrow "N" icon & typography */}
+      {/* 1. Splash Screen with centered Nextpass emblem & editorial typography */}
       {showSplash && (
         <SplashScreen
           onFinish={() => setShowSplash(false)}
@@ -678,7 +705,7 @@ export default function App() {
       )}
 
       {/* 2. Mobile-first container shell (optimized for Android APK wrapping) */}
-      <div className="w-full max-w-lg md:max-w-2xl lg:max-w-3xl min-h-screen flex flex-col bg-[#F8FAFC] dark:bg-[#0B1120] sm:shadow-2xl sm:border-x border-slate-200/60 dark:border-slate-800/80 relative overflow-x-hidden">
+      <div className="w-full max-w-lg md:max-w-2xl lg:max-w-3xl min-h-screen flex flex-col bg-[#F5F4EF] dark:bg-[#1C1B19] sm:border-x border-[#E0DDD5] dark:border-[#363430] relative overflow-x-hidden">
         {/* Top Sticky Header */}
         <Header
           searchQuery={searchQuery}
@@ -708,12 +735,12 @@ export default function App() {
           {isLoading ? (
             <div className="p-4 sm:p-6 space-y-4">
               {/* Shimmer skeleton loader */}
-              <div className="h-48 rounded-2xl bg-slate-200/70 dark:bg-[#151F32] animate-pulse" />
+              <div className="h-48 rounded-[12px] bg-[#EAE8E1] dark:bg-[#262522] border border-[#E0DDD5] dark:border-[#363430] animate-pulse" />
               <div className="space-y-3 pt-2">
                 {[1, 2, 3, 4].map((i) => (
                   <div
                     key={i}
-                    className="h-24 rounded-2xl bg-slate-200/70 dark:bg-[#151F32] animate-pulse"
+                    className="h-24 rounded-[12px] bg-[#EAE8E1] dark:bg-[#262522] border border-[#E0DDD5] dark:border-[#363430] animate-pulse"
                   />
                 ))}
               </div>

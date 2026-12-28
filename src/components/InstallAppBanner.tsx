@@ -139,10 +139,10 @@ export const InstallAppBanner: React.FC<InstallAppBannerProps> = ({ currentLang 
       {/* Sleek Floating Install Banner */}
       <aside
         aria-label={copy.title}
-        className="fixed bottom-16 sm:bottom-20 left-3 right-3 sm:left-auto sm:right-6 sm:max-w-md z-40 bg-white/95 dark:bg-[#151F32]/95 backdrop-blur-md rounded-2xl p-3 sm:p-3.5 shadow-2xl border border-blue-500/30 flex items-center gap-3 animate-in slide-in-from-bottom-5 duration-300"
+        className="fixed bottom-16 sm:bottom-20 left-3 right-3 sm:left-auto sm:right-6 sm:max-w-md z-40 bg-[#EAE8E1]/95 dark:bg-[#262522]/95 backdrop-blur-md rounded-[12px] p-3 sm:p-3.5 border border-[#E0DDD5] dark:border-[#363430] flex items-center gap-3 animate-in slide-in-from-bottom-5 duration-300"
       >
         {/* Nextpass Icon */}
-        <div className="w-11 h-11 shrink-0 rounded-xl bg-blue-600 flex items-center justify-center shadow-md shadow-blue-600/30 overflow-hidden p-1.5">
+        <div className="w-11 h-11 shrink-0 rounded-[8px] bg-[#D97757] flex items-center justify-center overflow-hidden p-1.5">
           <img
             src="/pwa-192x192.png"
             alt="Nextpass Logo"
@@ -155,10 +155,10 @@ export const InstallAppBanner: React.FC<InstallAppBannerProps> = ({ currentLang 
 
         {/* Text Details */}
         <div className="flex-1 min-w-0 pr-1">
-          <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
+          <h4 className="font-serif text-xs sm:text-sm font-bold text-[#1A1918] dark:text-[#F0EFEA] truncate">
             {copy.title}
           </h4>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1 leading-tight mt-0.5">
+          <p className="text-[11px] text-[#5C5A55] dark:text-[#A8A49B] line-clamp-1 leading-tight mt-0.5">
             {copy.desc}
           </p>
         </div>
@@ -167,7 +167,7 @@ export const InstallAppBanner: React.FC<InstallAppBannerProps> = ({ currentLang 
         <div className="flex items-center gap-1.5 shrink-0">
           <button
             onClick={handleInstallClick}
-            className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-95 text-white text-xs font-bold shadow-md shadow-blue-600/25 transition-all flex items-center gap-1.5"
+            className="px-3.5 py-2 rounded-[8px] bg-[#D97757] hover:bg-[#C66647] active:scale-95 text-white text-xs font-bold transition-all flex items-center gap-1.5"
           >
             <Download className="w-3.5 h-3.5" />
             <span>{copy.btn}</span>
@@ -177,7 +177,7 @@ export const InstallAppBanner: React.FC<InstallAppBannerProps> = ({ currentLang 
           <button
             onClick={handleDismiss}
             aria-label="Dismiss banner"
-            className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            className="p-1.5 rounded-[8px] text-[#5C5A55] dark:text-[#A8A49B] hover:text-[#1A1918] dark:hover:text-[#F0EFEA] hover:bg-[#E0DDD5] dark:hover:bg-[#302E2A] transition-colors"
           >
             <X className="w-4 h-4" />
           </button>

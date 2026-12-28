@@ -31,38 +31,35 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
   return (
     <div
       onClick={() => onFinish()}
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#F8FAFC] dark:bg-[#0B1120] transition-opacity duration-500 ease-out cursor-pointer select-none ${
+      className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#F5F4EF] dark:bg-[#1C1B19] transition-opacity duration-500 ease-out cursor-pointer select-none ${
         fadeOut ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >
       <div className="flex flex-col items-center space-y-4 animate-in zoom-in-95 duration-500">
-        {/* Centered Official 3D Nextpass Logo Icon with Royal Blue Glow */}
-        <div className="relative">
-          <div className="absolute -inset-4 rounded-3xl bg-blue-500/30 blur-2xl animate-pulse" />
-          <div className="relative w-28 h-28 rounded-3xl overflow-hidden shadow-2xl ring-4 ring-blue-500/30 bg-blue-600 flex items-center justify-center">
-            <img
-              src="/assets/aistudio/nextpass_icon.png"
-              alt="Nextpass Logo"
-              className="w-full h-full object-cover"
-            />
-          </div>
+        {/* Centered Nextpass Logo Icon with Clean 1px Frame */}
+        <div className="w-28 h-28 rounded-[12px] overflow-hidden border border-[#E0DDD5] dark:border-[#363430] bg-[#EAE8E1] dark:bg-[#262522] flex items-center justify-center p-1">
+          <img
+            src="/assets/aistudio/nextpass_icon.png"
+            alt="Nextpass Logo"
+            className="w-full h-full object-cover rounded-[8px]"
+          />
         </div>
 
         {/* Brand Name & Subtitle */}
         <div className="text-center pt-2">
-          <h1 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white font-sans uppercase">
-            NEXTPASS
+          <h1 className="font-serif text-3xl font-bold tracking-tight text-[#1A1918] dark:text-[#F0EFEA]">
+            {brandName || 'Nextpass'}
           </h1>
-          <p className="text-xs text-blue-600 dark:text-blue-400 font-semibold tracking-wide uppercase mt-1">
+          <p className="text-xs text-[#D97757] font-semibold tracking-wide uppercase mt-1">
             {subtitle || 'Forward Progress · Continuous Growth'}
           </p>
         </div>
 
         {/* Minimal loading dots */}
         <div className="flex items-center gap-1.5 pt-4">
-          <span className="w-2 h-2 rounded-full bg-blue-600 animate-bounce" style={{ animationDelay: '0ms' }} />
-          <span className="w-2 h-2 rounded-full bg-blue-600 animate-bounce" style={{ animationDelay: '150ms' }} />
-          <span className="w-2 h-2 rounded-full bg-blue-600 animate-bounce" style={{ animationDelay: '300ms' }} />
+          <span className="w-2 h-2 rounded-full bg-[#D97757] animate-bounce" style={{ animationDelay: '0ms' }} />
+          <span className="w-2 h-2 rounded-full bg-[#D97757] animate-bounce" style={{ animationDelay: '150ms' }} />
+          <span className="w-2 h-2 rounded-full bg-[#D97757] animate-bounce" style={{ animationDelay: '300ms' }} />
         </div>
       </div>
     </div>

@@ -135,20 +135,20 @@ export const InstallGuideModal: React.FC<InstallGuideModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="pwa-install-title"
-      className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200"
+      className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-3 sm:p-4 bg-[#1A1918]/75 backdrop-blur-sm animate-in fade-in duration-200"
     >
       <div
-        className={`relative w-full max-w-md rounded-3xl bg-white dark:bg-[#111A2E] text-slate-900 dark:text-slate-100 shadow-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 overflow-hidden my-auto animate-in slide-in-from-bottom-6 sm:zoom-in-95 duration-200 ${
+        className={`relative w-full max-w-md rounded-[12px] bg-[#F5F4EF] dark:bg-[#262522] text-[#1A1918] dark:text-[#F0EFEA] border border-[#E0DDD5] dark:border-[#363430] p-5 sm:p-6 overflow-hidden my-auto animate-in slide-in-from-bottom-6 sm:zoom-in-95 duration-200 ${
           isRtl ? 'rtl text-right' : 'ltr text-left'
         }`}
       >
-        {/* Glow Accent Top Bar */}
-        <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-blue-600 via-indigo-500 to-blue-400" />
+        {/* Terracotta Accent Top Bar */}
+        <div className="absolute top-0 inset-x-0 h-1 bg-[#D97757]" />
 
         {/* Top Header: Brand Icon, Title, and Close Button */}
-        <div className="flex items-start justify-between gap-3 mb-4">
+        <div className="flex items-start justify-between gap-3 mb-4 pt-1">
           <div className="flex items-center gap-3">
-            <div className="relative w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-lg shadow-blue-500/30 overflow-hidden ring-2 ring-blue-500/30 shrink-0">
+            <div className="relative w-12 h-12 rounded-[10px] bg-[#D97757] text-white flex items-center justify-center overflow-hidden border border-[#D97757] shrink-0">
               <img
                 src="/assets/aistudio/nextpass_icon.png"
                 alt="Nextpass App Icon"
@@ -161,11 +161,11 @@ export const InstallGuideModal: React.FC<InstallGuideModalProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <h3 id="pwa-install-title" className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
+                <h3 id="pwa-install-title" className="font-serif text-base sm:text-lg font-bold text-[#1A1918] dark:text-[#F0EFEA]">
                   {isInstalled ? content.alreadyTitle : content.title}
                 </h3>
               </div>
-              <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 rounded-full mt-0.5 border border-blue-500/20">
+              <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#D97757] bg-[#D97757]/10 px-2 py-0.5 rounded-[6px] mt-0.5 border border-[#D97757]/25">
                 <Sparkles className="w-2.5 h-2.5" />
                 {content.badge}
               </span>
@@ -174,7 +174,7 @@ export const InstallGuideModal: React.FC<InstallGuideModalProps> = ({
 
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
+            className="w-8 h-8 rounded-[8px] flex items-center justify-center text-[#5C5A55] dark:text-[#A8A49B] hover:text-[#1A1918] dark:hover:text-[#F0EFEA] hover:bg-[#EAE8E1] dark:hover:bg-[#302E2A] transition-colors shrink-0"
             aria-label="Close"
           >
             <X className="w-4 h-4" />
@@ -182,7 +182,7 @@ export const InstallGuideModal: React.FC<InstallGuideModalProps> = ({
         </div>
 
         {/* Subtitle / Description */}
-        <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+        <p className="text-xs text-[#5C5A55] dark:text-[#A8A49B] leading-relaxed mb-4">
           {isInstalled ? content.alreadyDesc : content.subtitle}
         </p>
 
@@ -190,38 +190,38 @@ export const InstallGuideModal: React.FC<InstallGuideModalProps> = ({
         {!isInstalled ? (
           <div className="space-y-3 mb-5">
             {/* Step 1 Card */}
-            <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#152238] border border-slate-200/80 dark:border-slate-800/80 flex items-start gap-3 transition-colors">
-              <div className="w-9 h-9 rounded-xl bg-blue-600/10 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 font-bold text-xs mt-0.5 border border-blue-500/20">
+            <div className="p-3.5 rounded-[12px] bg-[#EAE8E1] dark:bg-[#1C1B19] border border-[#E0DDD5] dark:border-[#363430] flex items-start gap-3 transition-colors">
+              <div className="w-9 h-9 rounded-[8px] bg-[#D97757]/12 text-[#D97757] flex items-center justify-center shrink-0 font-bold text-xs mt-0.5 border border-[#D97757]/25">
                 {isIOS ? <Share className="w-4 h-4" /> : <MoreVertical className="w-4 h-4" />}
               </div>
               <div className="flex-1 min-w-0">
-                <div className="text-xs font-bold text-slate-900 dark:text-white mb-0.5">
+                <div className="text-xs font-bold text-[#1A1918] dark:text-[#F0EFEA] mb-0.5">
                   {content.step1Title}
                 </div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                <p className="text-[11px] text-[#5C5A55] dark:text-[#A8A49B] leading-relaxed">
                   {isIOS ? content.step1IosDesc : content.step1Desc}
                 </p>
               </div>
             </div>
 
             {/* Step 2 Card */}
-            <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#152238] border border-slate-200/80 dark:border-slate-800/80 flex items-start gap-3 transition-colors">
-              <div className="w-9 h-9 rounded-xl bg-blue-600/10 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 font-bold text-xs mt-0.5 border border-blue-500/20">
+            <div className="p-3.5 rounded-[12px] bg-[#EAE8E1] dark:bg-[#1C1B19] border border-[#E0DDD5] dark:border-[#363430] flex items-start gap-3 transition-colors">
+              <div className="w-9 h-9 rounded-[8px] bg-[#D97757]/12 text-[#D97757] flex items-center justify-center shrink-0 font-bold text-xs mt-0.5 border border-[#D97757]/25">
                 {isIOS ? <PlusSquare className="w-4 h-4" /> : <Download className="w-4 h-4" />}
               </div>
               <div className="flex-1 min-w-0">
-                <div className="text-xs font-bold text-slate-900 dark:text-white mb-0.5">
+                <div className="text-xs font-bold text-[#1A1918] dark:text-[#F0EFEA] mb-0.5">
                   {content.step2Title}
                 </div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                <p className="text-[11px] text-[#5C5A55] dark:text-[#A8A49B] leading-relaxed">
                   {isIOS ? content.step2IosDesc : content.step2Desc}
                 </p>
               </div>
             </div>
           </div>
         ) : (
-          <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center gap-3 mb-5">
-            <CheckCircle2 className="w-6 h-6 shrink-0 text-emerald-500" />
+          <div className="p-4 rounded-[12px] bg-emerald-600/10 border border-emerald-600/25 text-emerald-700 dark:text-emerald-400 flex items-center gap-3 mb-5">
+            <CheckCircle2 className="w-6 h-6 shrink-0 text-emerald-600 dark:text-emerald-400" />
             <span className="text-xs font-semibold leading-relaxed">
               {content.alreadyDesc}
             </span>
@@ -229,8 +229,8 @@ export const InstallGuideModal: React.FC<InstallGuideModalProps> = ({
         )}
 
         {/* Feature / Tip footer */}
-        <div className="text-[10px] text-slate-400 dark:text-slate-500 text-center mb-4 flex items-center justify-center gap-1.5 font-medium">
-          <Sparkles className="w-3 h-3 text-blue-500" />
+        <div className="text-[10px] text-[#5C5A55] dark:text-[#A8A49B] text-center mb-4 flex items-center justify-center gap-1.5 font-medium">
+          <Sparkles className="w-3 h-3 text-[#D97757]" />
           <span>{content.tip}</span>
         </div>
 
@@ -245,7 +245,7 @@ export const InstallGuideModal: React.FC<InstallGuideModalProps> = ({
                   onClose();
                 }
               }}
-              className="w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white font-bold text-xs shadow-lg shadow-blue-600/30 transition-all flex items-center justify-center gap-2"
+              className="w-full py-3 rounded-[8px] bg-[#D97757] hover:bg-[#C66647] active:scale-[0.98] text-white font-bold text-xs transition-all flex items-center justify-center gap-2"
             >
               <Download className="w-4 h-4" />
               <span>{content.directBtn}</span>
@@ -254,10 +254,10 @@ export const InstallGuideModal: React.FC<InstallGuideModalProps> = ({
 
           <button
             onClick={onClose}
-            className={`w-full py-3 rounded-2xl font-bold text-xs transition-all active:scale-[0.98] ${
+            className={`w-full py-3 rounded-[8px] font-bold text-xs transition-all active:scale-[0.98] ${
               isInstallable && !isInstalled
-                ? 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300'
-                : 'bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-600/30'
+                ? 'bg-[#EAE8E1] hover:bg-[#E0DDD5] dark:bg-[#1C1B19] dark:hover:bg-[#302E2A] text-[#1A1918] dark:text-[#F0EFEA] border border-[#E0DDD5] dark:border-[#363430]'
+                : 'bg-[#D97757] hover:bg-[#C66647] text-white'
             }`}
           >
             {isInstalled ? content.openApp : content.closeBtn}

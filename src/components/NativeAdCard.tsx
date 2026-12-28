@@ -67,23 +67,23 @@ export const NativeAdCard: React.FC<NativeAdCardProps> = ({
     return (
       <div className="my-6">
         <div
-          className={`rounded-2xl p-3 sm:p-4 bg-white dark:bg-[#151F32] border border-blue-500/25 dark:border-blue-500/35 shadow-sm flex flex-col justify-between overflow-hidden ${
+          className={`rounded-[12px] p-3.5 sm:p-4 bg-[#EAE8E1] dark:bg-[#262522] border border-[#E0DDD5] dark:border-[#363430] flex flex-col justify-between overflow-hidden ${
             isRectangle ? 'min-h-[250px]' : 'min-h-[100px]'
           }`}
           style={{ contentVisibility: 'auto' }}
         >
           {/* Compliance Header */}
-          <div className="flex items-center justify-between text-[10px] text-slate-400 mb-2 pb-1 border-b border-slate-100 dark:border-slate-800 shrink-0">
+          <div className="flex items-center justify-between text-[10px] text-[#5C5A55] dark:text-[#A8A49B] mb-2 pb-1.5 border-b border-[#E0DDD5] dark:border-[#363430] shrink-0">
             <div className="flex items-center gap-1.5">
-              <span className="px-2 py-0.5 rounded-md bg-blue-600 text-white font-bold tracking-wider text-[9px] uppercase shadow-sm">
+              <span className="px-2 py-0.5 rounded-[6px] bg-[#D97757] text-white font-bold tracking-wider text-[9px] uppercase">
                 {t.advertisementLabel || 'Advertisement'}
               </span>
-              <span className="text-slate-500 dark:text-slate-400 font-medium text-[10px]">
+              <span className="text-[#5C5A55] dark:text-[#A8A49B] font-medium text-[10px]">
                 {mode === 'google_adsense' ? 'Google AdSense' : 'Ad Network Partner'}
               </span>
             </div>
-            <span className="flex items-center gap-1 text-slate-400 cursor-help">
-              <Info className="w-3 h-3 text-blue-500" />
+            <span className="flex items-center gap-1 text-[#5C5A55] dark:text-[#A8A49B] cursor-help">
+              <Info className="w-3 h-3 text-[#D97757]" />
               <span className="text-[9px] font-semibold">AdChoices</span>
             </span>
           </div>
@@ -104,22 +104,22 @@ export const NativeAdCard: React.FC<NativeAdCardProps> = ({
     return (
       <div className="my-6">
         <div
-          className={`rounded-2xl p-3.5 sm:p-4 bg-gradient-to-r from-blue-50/80 via-white to-indigo-50/70 dark:from-[#151F32] dark:via-[#192338] dark:to-[#172033] border border-blue-500/30 dark:border-blue-500/40 shadow-sm hover:shadow-md transition-all flex flex-col justify-between ${
+          className={`rounded-[12px] p-3.5 sm:p-4 bg-[#EAE8E1] dark:bg-[#262522] border border-[#E0DDD5] dark:border-[#363430] hover:border-[#D97757] transition-all flex flex-col justify-between ${
             isRectangle ? 'min-h-[250px]' : 'min-h-[100px]'
           }`}
           style={{ contentVisibility: 'auto' }}
         >
           {/* Header */}
-          <div className="flex items-center justify-between text-[10px] text-slate-400 mb-2 pb-1.5 border-b border-slate-200/50 dark:border-slate-800/60 shrink-0">
+          <div className="flex items-center justify-between text-[10px] text-[#5C5A55] dark:text-[#A8A49B] mb-2 pb-1.5 border-b border-[#E0DDD5] dark:border-[#363430] shrink-0">
             <div className="flex items-center gap-1.5">
-              <span className="px-2 py-0.5 rounded-md bg-blue-600 text-white font-bold tracking-wider text-[9px] uppercase shadow-sm">
+              <span className="px-2 py-0.5 rounded-[6px] bg-[#D97757] text-white font-bold tracking-wider text-[9px] uppercase">
                 {sponsor.badgeText || t.sponsored || 'Sponsored'}
               </span>
-              <span className="text-slate-500 dark:text-slate-400 font-medium text-[10px]">
+              <span className="text-[#5C5A55] dark:text-[#A8A49B] font-medium text-[10px]">
                 Verified Partner
               </span>
             </div>
-            <span className="flex items-center gap-1 text-blue-600 dark:text-blue-400 text-[10px] font-semibold">
+            <span className="flex items-center gap-1 text-[#D97757] text-[10px] font-semibold">
               <Zap className="w-3 h-3" />
               <span>Direct Sponsor</span>
             </span>
@@ -128,7 +128,7 @@ export const NativeAdCard: React.FC<NativeAdCardProps> = ({
           {/* Body */}
           <div className="flex items-center gap-3 flex-1 min-w-0 py-1">
             {sponsor.bannerImageUrl && (
-              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 shrink-0 shadow-sm border border-slate-200/60 dark:border-slate-700/60">
+              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-[8px] overflow-hidden bg-[#F5F4EF] dark:bg-[#1C1B19] shrink-0 border border-[#E0DDD5] dark:border-[#363430]">
                 <img
                   src={sponsor.bannerImageUrl}
                   alt={sponsor.title}
@@ -139,10 +139,10 @@ export const NativeAdCard: React.FC<NativeAdCardProps> = ({
               </div>
             )}
             <div className="min-w-0 flex-1">
-              <h4 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white truncate">
+              <h4 className="font-serif font-bold text-xs sm:text-sm text-[#1A1918] dark:text-[#F0EFEA] truncate">
                 {sponsor.title}
               </h4>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 mt-0.5 leading-relaxed">
+              <p className="text-[11px] text-[#5C5A55] dark:text-[#A8A49B] line-clamp-2 mt-0.5 leading-relaxed">
                 {sponsor.description}
               </p>
             </div>
@@ -150,7 +150,7 @@ export const NativeAdCard: React.FC<NativeAdCardProps> = ({
               onClick={() => {
                 if (sponsor.targetUrl) window.open(sponsor.targetUrl, '_blank', 'noopener,noreferrer');
               }}
-              className="shrink-0 px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shadow-md shadow-blue-600/20 transition-transform active:scale-[0.96]"
+              className="shrink-0 px-3.5 py-2 bg-[#D97757] hover:bg-[#C66647] text-white text-xs font-semibold rounded-[8px] flex items-center gap-1.5 transition-all active:scale-[0.96]"
             >
               <span>{sponsor.ctaText || 'Learn More'}</span>
               <ExternalLink className="w-3 h-3" />
@@ -165,26 +165,26 @@ export const NativeAdCard: React.FC<NativeAdCardProps> = ({
   return (
     <div className="my-6">
       <div
-        className={`rounded-2xl p-3.5 sm:p-4 bg-gradient-to-r from-blue-50/70 via-white to-indigo-50/60 dark:from-[#151F32] dark:via-[#18243b] dark:to-[#172136] border border-blue-500/25 dark:border-blue-500/35 shadow-[0_2px_12px_rgba(0,0,0,0.03)] hover:shadow-md transition-all flex flex-col justify-between ${
+        className={`rounded-[12px] p-3.5 sm:p-4 bg-[#EAE8E1] dark:bg-[#262522] border border-[#E0DDD5] dark:border-[#363430] hover:border-[#D97757] transition-all flex flex-col justify-between ${
           isRectangle ? 'min-h-[250px]' : 'min-h-[100px]'
         }`}
         style={{ contentVisibility: 'auto' }}
       >
         {/* Ad Header: Clear Advertisement & Sponsored disclosure */}
-        <div className="flex items-center justify-between text-[10px] text-slate-400 mb-2 pb-1.5 border-b border-slate-200/50 dark:border-slate-800/60 shrink-0">
+        <div className="flex items-center justify-between text-[10px] text-[#5C5A55] dark:text-[#A8A49B] mb-2 pb-1.5 border-b border-[#E0DDD5] dark:border-[#363430] shrink-0">
           <div className="flex items-center gap-1.5">
-            <span className="px-2 py-0.5 rounded-md bg-blue-600 text-white font-bold tracking-wider text-[9px] uppercase shadow-sm">
+            <span className="px-2 py-0.5 rounded-[6px] bg-[#D97757] text-white font-bold tracking-wider text-[9px] uppercase">
               {t.advertisementLabel || 'Advertisement'}
             </span>
-            <span className="text-slate-500 dark:text-slate-400 font-medium text-[10px]">
+            <span className="text-[#5C5A55] dark:text-[#A8A49B] font-medium text-[10px]">
               {mode === 'google_admob' ? 'AdMob Native Unit' : mode === 'third_party_web' ? 'Global Ad Network' : t.sponsored}
             </span>
           </div>
           <span
-            className="flex items-center gap-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 cursor-help"
+            className="flex items-center gap-1 text-[#5C5A55] dark:text-[#A8A49B] hover:text-[#1A1918] dark:hover:text-[#F0EFEA] cursor-help"
             title="Google AdSense & AdMob Partner Ad Placement with guaranteed CLS slot height reservation"
           >
-            <Info className="w-3 h-3 text-blue-500" />
+            <Info className="w-3 h-3 text-[#D97757]" />
             <span className="text-[9px] font-semibold">AdChoices</span>
           </span>
         </div>
@@ -192,16 +192,16 @@ export const NativeAdCard: React.FC<NativeAdCardProps> = ({
         {/* Medium Rectangle Extended Content */}
         {isRectangle && (
           <div className="py-2 flex-1 flex flex-col justify-center items-center text-center px-2">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-lg shadow-blue-500/25 mb-2">
+            <div className="w-12 h-12 rounded-[8px] bg-[#D97757] text-white flex items-center justify-center mb-2">
               <Sparkles className="w-6 h-6" />
             </div>
-            <h4 className="font-bold text-sm text-slate-900 dark:text-white line-clamp-1">
+            <h4 className="font-serif font-bold text-sm text-[#1A1918] dark:text-[#F0EFEA] line-clamp-1">
               {t.adHeadline}
             </h4>
-            <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mt-1 max-w-xs">
+            <p className="text-xs text-[#5C5A55] dark:text-[#A8A49B] line-clamp-2 mt-1 max-w-xs">
               {t.adBody}
             </p>
-            <div className="mt-2 flex items-center gap-1 text-[11px] text-blue-600 dark:text-blue-400 font-medium">
+            <div className="mt-2 flex items-center gap-1 text-[11px] text-[#D97757] font-medium">
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>Google Certified Ad Partner</span>
             </div>
@@ -212,15 +212,15 @@ export const NativeAdCard: React.FC<NativeAdCardProps> = ({
         {!isRectangle && (
           <div className="flex items-center justify-between gap-3 flex-1">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-blue-500/25">
+              <div className="w-11 h-11 rounded-[8px] bg-[#D97757] text-white flex items-center justify-center shrink-0">
                 {mode === 'third_party_web' ? <Globe className="w-5 h-5" /> : <Sparkles className="w-5 h-5" />}
               </div>
 
               <div className="min-w-0">
-                <h4 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white truncate">
+                <h4 className="font-serif font-bold text-xs sm:text-sm text-[#1A1918] dark:text-[#F0EFEA] truncate">
                   {t.adHeadline}
                 </h4>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5 leading-relaxed">
+                <p className="text-[11px] text-[#5C5A55] dark:text-[#A8A49B] line-clamp-1 mt-0.5 leading-relaxed">
                   {t.adBody}
                 </p>
               </div>
@@ -230,7 +230,7 @@ export const NativeAdCard: React.FC<NativeAdCardProps> = ({
               onClick={() => {
                 window.open('https://play.google.com', '_blank', 'noopener,noreferrer');
               }}
-              className="shrink-0 px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shadow-md shadow-blue-600/20 transition-transform active:scale-[0.96]"
+              className="shrink-0 px-3.5 py-2 bg-[#D97757] hover:bg-[#C66647] text-white text-xs font-semibold rounded-[8px] flex items-center gap-1.5 transition-all active:scale-[0.96]"
             >
               <span>{t.installNow}</span>
               <ExternalLink className="w-3 h-3" />
@@ -244,7 +244,7 @@ export const NativeAdCard: React.FC<NativeAdCardProps> = ({
             onClick={() => {
               window.open('https://play.google.com', '_blank', 'noopener,noreferrer');
             }}
-            className="w-full mt-2 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 shadow-md shadow-blue-600/20 transition-transform active:scale-[0.96]"
+            className="w-full mt-2 py-2.5 bg-[#D97757] hover:bg-[#C66647] text-white text-xs font-semibold rounded-[8px] flex items-center justify-center gap-1.5 transition-all active:scale-[0.96]"
           >
             <span>{t.installNow}</span>
             <ExternalLink className="w-3.5 h-3.5" />

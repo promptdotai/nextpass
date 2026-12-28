@@ -65,7 +65,7 @@ export const PdfReaderModal: React.FC<PdfReaderModalProps> = ({
   const [zoomLevel, setZoomLevel] = useState(100);
   const [currentPage, setCurrentPage] = useState(1);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [readerTheme, setReaderTheme] = useState<'dark' | 'sepia' | 'light'>('dark');
+  const [readerTheme, setReaderTheme] = useState<'dark' | 'sepia' | 'light'>('sepia');
   const [viewMode, setViewMode] = useState<'iframe' | 'text'>('iframe');
 
   if (!isOpen || !book) return null;
@@ -76,9 +76,9 @@ export const PdfReaderModal: React.FC<PdfReaderModalProps> = ({
   const descriptionText = getPostExcerpt(book as any, currentLang) || book.excerpt || book.description || '';
 
   const themeClasses = {
-    dark: 'bg-[#0B1120] text-slate-100',
-    sepia: 'bg-[#fbf0d9] text-[#433422]',
-    light: 'bg-white text-slate-900',
+    dark: 'bg-[#1C1B19] text-[#F0EFEA]',
+    sepia: 'bg-[#F5F4EF] text-[#1A1918]',
+    light: 'bg-[#FAF9F6] text-[#1A1918]',
   };
 
   const handleZoom = (delta: number) => {
@@ -90,23 +90,23 @@ export const PdfReaderModal: React.FC<PdfReaderModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-slate-950/90 backdrop-blur-md animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex flex-col bg-[#1C1B19]/95 backdrop-blur-sm animate-in fade-in duration-200">
       {/* Top Reader Navigation Bar */}
-      <div className="flex items-center justify-between px-3 py-2.5 bg-[#151F32] border-b border-slate-800/80 text-white shrink-0 shadow-sm">
+      <div className="flex items-center justify-between px-3 py-2.5 bg-[#EAE8E1] dark:bg-[#262522] border-b border-[#E0DDD5] dark:border-[#363430] text-[#1A1918] dark:text-[#F0EFEA] shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 transition-all active:scale-[0.92]"
+            className="p-1.5 rounded-[8px] text-[#5C5A55] dark:text-[#A8A49B] hover:text-[#1A1918] dark:hover:text-[#F0EFEA] hover:bg-[#E0DDD5] dark:hover:bg-[#302E2A] transition-all active:scale-[0.92]"
             title={t.close}
             aria-label={t.close}
           >
             <X className="w-5 h-5" />
           </button>
           <div className="min-w-0">
-            <h2 className="text-xs sm:text-sm font-semibold truncate max-w-[200px] sm:max-w-md">
+            <h2 className="font-serif text-xs sm:text-sm font-bold truncate max-w-[200px] sm:max-w-md">
               {bookTitle}
             </h2>
-            <p className="text-[10px] text-slate-400 truncate">
+            <p className="text-[10px] text-[#5C5A55] dark:text-[#A8A49B] truncate">
               {authorName} · {totalPages} {t.pages}
             </p>
           </div>
@@ -117,20 +117,20 @@ export const PdfReaderModal: React.FC<PdfReaderModalProps> = ({
           {/* Bookmark Button */}
           <button
             onClick={onToggleBookmark}
-            className={`p-1.5 rounded-lg transition-colors ${
-              isBookmarked ? 'text-rose-500 bg-rose-950/40' : 'text-slate-400 hover:text-white'
+            className={`p-1.5 rounded-[8px] transition-colors ${
+              isBookmarked ? 'text-rose-600 dark:text-rose-400 bg-rose-500/10' : 'text-[#5C5A55] dark:text-[#A8A49B] hover:text-[#1A1918] dark:hover:text-[#F0EFEA]'
             }`}
             title={isBookmarked ? t.bookmarked : t.bookmark}
           >
-            <Heart className={`w-4 h-4 ${isBookmarked ? 'fill-rose-500' : ''}`} />
+            <Heart className={`w-4 h-4 ${isBookmarked ? 'fill-rose-600 dark:fill-rose-400' : ''}`} />
           </button>
 
           {/* Reader Theme switcher */}
-          <div className="flex items-center bg-slate-800 rounded-lg p-0.5 border border-slate-700">
+          <div className="flex items-center bg-[#F5F4EF] dark:bg-[#1C1B19] rounded-[8px] p-0.5 border border-[#E0DDD5] dark:border-[#363430]">
             <button
               onClick={() => setReaderTheme('dark')}
-              className={`w-6 h-6 rounded text-[10px] font-bold ${
-                readerTheme === 'dark' ? 'bg-slate-950 text-blue-400 shadow' : 'text-slate-400'
+              className={`w-6 h-6 rounded-[6px] text-[10px] font-bold transition-colors ${
+                readerTheme === 'dark' ? 'bg-[#D97757] text-white' : 'text-[#5C5A55] dark:text-[#A8A49B]'
               }`}
               title="Dark"
             >
@@ -138,17 +138,17 @@ export const PdfReaderModal: React.FC<PdfReaderModalProps> = ({
             </button>
             <button
               onClick={() => setReaderTheme('sepia')}
-              className={`w-6 h-6 rounded text-[10px] font-bold ${
-                readerTheme === 'sepia' ? 'bg-[#fbf0d9] text-[#433422] shadow' : 'text-slate-400'
+              className={`w-6 h-6 rounded-[6px] text-[10px] font-bold transition-colors ${
+                readerTheme === 'sepia' ? 'bg-[#D97757] text-white' : 'text-[#5C5A55] dark:text-[#A8A49B]'
               }`}
-              title="Sepia"
+              title="Warm Cream"
             >
-              S
+              W
             </button>
             <button
               onClick={() => setReaderTheme('light')}
-              className={`w-6 h-6 rounded text-[10px] font-bold ${
-                readerTheme === 'light' ? 'bg-white text-slate-900 shadow' : 'text-slate-400'
+              className={`w-6 h-6 rounded-[6px] text-[10px] font-bold transition-colors ${
+                readerTheme === 'light' ? 'bg-[#D97757] text-white' : 'text-[#5C5A55] dark:text-[#A8A49B]'
               }`}
               title="Light"
             >
@@ -159,26 +159,26 @@ export const PdfReaderModal: React.FC<PdfReaderModalProps> = ({
           {/* Mode switch */}
           <button
             onClick={() => setViewMode(viewMode === 'iframe' ? 'text' : 'iframe')}
-            className="hidden sm:flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
+            className="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-[8px] text-[11px] font-semibold bg-[#F5F4EF] hover:bg-[#E0DDD5] dark:bg-[#1C1B19] dark:hover:bg-[#302E2A] text-[#1A1918] dark:text-[#F0EFEA] border border-[#E0DDD5] dark:border-[#363430] transition-colors"
           >
-            <BookOpen className="w-3.5 h-3.5 text-blue-400" />
+            <BookOpen className="w-3.5 h-3.5 text-[#D97757]" />
             <span>{viewMode === 'iframe' ? 'Clean Reader' : 'PDF View'}</span>
           </button>
 
           {/* Zoom controls */}
-          <div className="hidden md:flex items-center bg-slate-800 rounded-lg border border-slate-700">
+          <div className="hidden md:flex items-center bg-[#F5F4EF] dark:bg-[#1C1B19] rounded-[8px] border border-[#E0DDD5] dark:border-[#363430]">
             <button
               onClick={() => handleZoom(-15)}
-              className="p-1.5 text-slate-300 hover:text-white"
+              className="p-1.5 text-[#5C5A55] dark:text-[#A8A49B] hover:text-[#1A1918] dark:hover:text-[#F0EFEA]"
             >
               <ZoomOut className="w-3.5 h-3.5" />
             </button>
-            <span className="text-[10px] font-mono px-1 text-slate-300">
+            <span className="text-[10px] font-mono px-1 text-[#1A1918] dark:text-[#F0EFEA]">
               {zoomLevel}%
             </span>
             <button
               onClick={() => handleZoom(15)}
-              className="p-1.5 text-slate-300 hover:text-white"
+              className="p-1.5 text-[#5C5A55] dark:text-[#A8A49B] hover:text-[#1A1918] dark:hover:text-[#F0EFEA]"
             >
               <ZoomIn className="w-3.5 h-3.5" />
             </button>
@@ -187,7 +187,7 @@ export const PdfReaderModal: React.FC<PdfReaderModalProps> = ({
           {/* Fullscreen */}
           <button
             onClick={toggleFullscreen}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+            className="p-1.5 rounded-[8px] text-[#5C5A55] dark:text-[#A8A49B] hover:text-[#1A1918] dark:hover:text-[#F0EFEA] hover:bg-[#E0DDD5] dark:hover:bg-[#302E2A] transition-colors"
           >
             {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
           </button>
@@ -210,20 +210,20 @@ export const PdfReaderModal: React.FC<PdfReaderModalProps> = ({
             />
 
             {/* Bottom helper bar */}
-            <div className="absolute bottom-16 right-4 rtl:left-4 rtl:right-auto z-20 flex items-center gap-2 bg-slate-900/90 text-white px-3 py-1.5 rounded-xl border border-slate-700 shadow-xl backdrop-blur-sm">
+            <div className="absolute bottom-16 right-4 rtl:left-4 rtl:right-auto z-20 flex items-center gap-2 bg-[#EAE8E1]/95 dark:bg-[#262522]/95 text-[#1A1918] dark:text-[#F0EFEA] px-3 py-1.5 rounded-[8px] border border-[#E0DDD5] dark:border-[#363430] backdrop-blur-sm">
               <button
                 onClick={() => setViewMode('text')}
-                className="text-xs text-blue-400 hover:underline flex items-center gap-1"
+                className="text-xs text-[#D97757] hover:underline font-semibold flex items-center gap-1"
               >
                 <BookOpen className="w-3.5 h-3.5" />
                 <span>{t.readInApp}</span>
               </button>
-              <span className="text-slate-600">|</span>
+              <span className="text-[#E0DDD5] dark:text-[#363430]">|</span>
               <a
                 href={book.pdf_url}
                 target="_blank"
                 rel="noreferrer"
-                className="text-xs text-slate-300 hover:text-white flex items-center gap-1"
+                className="text-xs text-[#5C5A55] dark:text-[#A8A49B] hover:text-[#1A1918] dark:hover:text-[#F0EFEA] flex items-center gap-1"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 <span>PDF {t.downloadPdf}</span>
@@ -233,16 +233,16 @@ export const PdfReaderModal: React.FC<PdfReaderModalProps> = ({
         ) : (
           /* Clean Mobile Text E-Book Reader View */
           <div className="max-w-2xl mx-auto px-6 py-8 leading-relaxed">
-            <div className="text-center mb-8 pb-6 border-b border-current/10">
-              <h1 className="text-xl sm:text-2xl font-bold mb-2">{bookTitle}</h1>
+            <div className="text-center mb-8 pb-6 border-b border-current/15">
+              <h1 className="font-serif text-xl sm:text-2xl font-bold mb-2">{bookTitle}</h1>
               <p className="text-sm opacity-80">{t.author}: {authorName}</p>
-              <div className="mt-3 inline-block text-xs px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 font-medium">
+              <div className="mt-3 inline-block text-xs px-2.5 py-0.5 rounded-[6px] bg-[#D97757]/12 text-[#D97757] border border-[#D97757]/25 font-medium">
                 {getLocalizedCategory(book.category, t)} · {totalPages} {t.pages}
               </div>
             </div>
 
-            <div className="prose max-w-none text-sm sm:text-base space-y-4">
-              <p className="font-semibold text-base">{t.aboutPost} (Page {currentPage})</p>
+            <div className="prose max-w-none font-serif text-sm sm:text-base space-y-4">
+              <p className="font-bold text-base">{t.aboutPost} (Page {currentPage})</p>
               <p>{descriptionText}</p>
               <p>{t.inspirationalQuote}</p>
             </div>
@@ -251,22 +251,22 @@ export const PdfReaderModal: React.FC<PdfReaderModalProps> = ({
       </div>
 
       {/* Bottom Paging Control Bar */}
-      <div className="px-4 py-2.5 bg-[#151F32] border-t border-slate-800/80 text-white flex items-center justify-between shrink-0 text-xs shadow-lg">
+      <div className="px-4 py-2.5 bg-[#EAE8E1] dark:bg-[#262522] border-t border-[#E0DDD5] dark:border-[#363430] text-[#1A1918] dark:text-[#F0EFEA] flex items-center justify-between shrink-0 text-xs">
         <div className="flex items-center gap-2">
           <button
             onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
             disabled={currentPage <= 1}
-            className="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 disabled:opacity-40 text-slate-300 transition-all active:scale-[0.92]"
+            className="p-1.5 rounded-[8px] bg-[#F5F4EF] hover:bg-[#E0DDD5] dark:bg-[#1C1B19] dark:hover:bg-[#302E2A] disabled:opacity-40 text-[#1A1918] dark:text-[#F0EFEA] border border-[#E0DDD5] dark:border-[#363430] transition-all active:scale-[0.92]"
           >
             <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
           </button>
-          <span className="font-mono text-slate-300 font-medium">
+          <span className="font-mono text-[#5C5A55] dark:text-[#A8A49B] font-medium">
             {currentPage} / {totalPages}
           </span>
           <button
             onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
             disabled={currentPage >= totalPages}
-            className="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 disabled:opacity-40 text-slate-300 transition-all active:scale-[0.92]"
+            className="p-1.5 rounded-[8px] bg-[#F5F4EF] hover:bg-[#E0DDD5] dark:bg-[#1C1B19] dark:hover:bg-[#302E2A] disabled:opacity-40 text-[#1A1918] dark:text-[#F0EFEA] border border-[#E0DDD5] dark:border-[#363430] transition-all active:scale-[0.92]"
           >
             <ChevronRight className="w-4 h-4 rtl:rotate-180" />
           </button>
@@ -278,7 +278,7 @@ export const PdfReaderModal: React.FC<PdfReaderModalProps> = ({
             download
             target="_blank"
             rel="noreferrer"
-            className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] bg-[#D97757] hover:bg-[#C66647] text-white font-semibold transition-colors"
           >
             <Download className="w-3.5 h-3.5" />
             <span>PDF {t.downloadPdf}</span>

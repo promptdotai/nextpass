@@ -41,7 +41,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
 
   return (
     <nav
-      className="fixed bottom-0 left-0 right-0 z-40 bg-white/85 dark:bg-[#0B1120]/85 backdrop-blur-md border-t border-slate-200/60 dark:border-slate-800/80 shadow-[0_-4px_24px_rgba(0,0,0,0.04)] dark:shadow-[0_-4px_24px_rgba(0,0,0,0.3)] transition-colors"
+      className="fixed bottom-0 left-0 right-0 z-40 bg-[#EAE8E1]/95 dark:bg-[#262522]/95 backdrop-blur-md border-t border-[#E0DDD5] dark:border-[#363430] transition-colors"
       style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom, 16px))' }}
     >
       <div className="max-w-md md:max-w-xl mx-auto px-2 py-1">
@@ -52,21 +52,21 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               <button
                 key={tab.id}
                 onClick={() => onTabChange(tab.id)}
-                className={`relative flex flex-col items-center justify-center min-h-[52px] py-1 px-1 rounded-2xl transition-all duration-150 active:scale-[0.94] ${
+                className={`relative flex flex-col items-center justify-center min-h-[52px] py-1 px-1 rounded-[8px] transition-colors duration-150 active:scale-[0.96] ${
                   isActive
-                    ? 'text-blue-600 dark:text-blue-400 font-bold'
-                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 font-medium'
+                    ? 'text-[#D97757] font-semibold'
+                    : 'text-[#5C5A55] hover:text-[#1A1918] dark:text-[#A8A49B] dark:hover:text-[#F0EFEA] font-medium'
                 }`}
               >
-                {/* Active indicator background pill */}
+                {/* Active indicator background */}
                 {isActive && (
-                  <span className="absolute inset-x-2 inset-y-1 bg-blue-50/90 dark:bg-blue-950/40 rounded-xl -z-10 animate-in fade-in zoom-in-95 duration-150 border border-blue-500/10 dark:border-blue-500/20" />
+                  <span className="absolute inset-x-2 inset-y-1 bg-[#D97757]/12 rounded-[8px] -z-10 border border-[#D97757]/25" />
                 )}
 
                 <div className="relative">
                   {tab.icon}
                   {tab.badge !== undefined && tab.badge > 0 && (
-                    <span className="absolute -top-1.5 -right-2 bg-blue-600 text-white text-[9px] font-bold px-1 rounded-full min-w-[14px] text-center leading-tight shadow-sm">
+                    <span className="absolute -top-1.5 -right-2 bg-[#D97757] text-white text-[9px] font-bold px-1 rounded-full min-w-[14px] text-center leading-tight tabular-nums">
                       {tab.badge}
                     </span>
                   )}
@@ -75,11 +75,6 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 <span className="text-[11px] leading-tight mt-1 whitespace-nowrap truncate max-w-full">
                   {tab.label}
                 </span>
-
-                {/* Subtle active indicator dot */}
-                {isActive && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400 mt-0.5" />
-                )}
               </button>
             );
           })}

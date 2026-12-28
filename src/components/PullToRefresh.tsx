@@ -148,10 +148,10 @@ export const PullToRefresh: React.FC<PullToRefreshProps> = ({
         aria-hidden="true"
       >
         <div
-          className={`w-11 h-11 rounded-full flex items-center justify-center shadow-xl transition-all ${
+          className={`w-11 h-11 rounded-full flex items-center justify-center border transition-all ${
             isThresholdReached || isRefreshing
-              ? 'bg-blue-600 text-white shadow-blue-600/30 ring-2 ring-blue-400'
-              : 'bg-white dark:bg-[#151F32] text-blue-600 dark:text-blue-400 border border-slate-200/80 dark:border-slate-700/80'
+              ? 'bg-[#D97757] text-white border-[#C66647]'
+              : 'bg-[#EAE8E1] dark:bg-[#262522] text-[#D97757] border-[#E0DDD5] dark:border-[#363430]'
           }`}
           style={{
             opacity: isRefreshing ? 1 : opacity,

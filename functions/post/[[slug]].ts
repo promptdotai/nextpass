@@ -344,16 +344,17 @@ ${JSON.stringify(schemaArticle, null, 2)}
 ${JSON.stringify(schemaBreadcrumb, null, 2)}
   </script>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.6; color: #1e293b; max-width: 800px; margin: 0 auto; padding: 20px; background: #ffffff; }
-    header { padding: 16px 0; border-bottom: 1px solid #e2e8f0; margin-bottom: 24px; }
-    header a { font-size: 20px; font-weight: 800; color: #0052FF; text-decoration: none; text-transform: uppercase; }
-    nav ol { list-style: none; padding: 0; display: flex; gap: 8px; font-size: 13px; color: #64748b; margin-bottom: 24px; flex-wrap: wrap; }
-    nav a { color: #0052FF; text-decoration: none; }
-    h1 { font-size: 28px; line-height: 1.3; color: #0f172a; margin-bottom: 12px; }
-    .meta { font-size: 13px; color: #64748b; margin-bottom: 20px; }
-    .hero-img { width: 100%; height: auto; border-radius: 16px; margin: 20px 0; aspect-ratio: 16/9; object-fit: cover; }
-    .content { font-size: 16px; color: #334155; line-height: 1.7; }
-    footer { margin-top: 48px; padding-top: 24px; border-top: 1px solid #e2e8f0; font-size: 13px; color: #94a3b8; text-align: center; }
+    body { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.65; color: #1A1918; max-width: 800px; margin: 0 auto; padding: 20px; background: #F5F4EF; }
+    header { padding: 16px 0; border-bottom: 1px solid #E0DDD5; margin-bottom: 24px; }
+    header a { font-family: "Lora", Georgia, serif; font-size: 22px; font-weight: 700; color: #D97757; text-decoration: none; letter-spacing: -0.02em; }
+    nav ol { list-style: none; padding: 0; display: flex; gap: 8px; font-size: 13px; color: #5C5A55; margin-bottom: 24px; flex-wrap: wrap; }
+    nav a { color: #D97757; text-decoration: none; }
+    h1, h2, h3 { font-family: "Lora", Georgia, serif; color: #1A1918; }
+    h1 { font-size: 28px; line-height: 1.3; margin-bottom: 12px; }
+    .meta { font-size: 13px; color: #5C5A55; margin-bottom: 20px; }
+    .hero-img { width: 100%; height: auto; border-radius: 12px; border: 1px solid #E0DDD5; margin: 20px 0; aspect-ratio: 16/9; object-fit: cover; }
+    .content { font-size: 16px; color: #1A1918; line-height: 1.7; }
+    footer { margin-top: 48px; padding-top: 24px; border-top: 1px solid #E0DDD5; font-size: 13px; color: #5C5A55; text-align: center; }
   </style>
 </head>
 <body>

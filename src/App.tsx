@@ -44,6 +44,11 @@ import { useDynamicSeo } from './hooks/useDynamicSeo';
 import { INITIAL_POSTS } from './data/initialData';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { useSwipeableTabs } from './hooks/useSwipeableTabs';
+import { Capacitor } from '@capacitor/core';
+import { App as CapApp } from '@capacitor/app';
+import { StatusBar as CapStatusBar, Style as StatusBarStyle } from '@capacitor/status-bar';
+import { SplashScreen as CapSplashScreen } from '@capacitor/splash-screen';
+import { Browser as CapBrowser } from '@capacitor/browser';
 
 const isPathAdmin = (): boolean => {
   if (typeof window === 'undefined') return false;
@@ -308,9 +313,17 @@ export default function App() {
     localStorage.setItem('nextpass_lang', currentLang);
   }, [currentLang, isRtl]);
 
+  // Hide native Capacitor splash screen after mount
+  useEffect(() => {
+    if (Capacitor.isNativePlatform()) {
+      CapSplashScreen.hide().catch(() => {});
+    }
+  }, []);
+
   // Sync theme class on root, mobile theme-color meta tag, and Capacitor Android StatusBar
   useEffect(() => {
-    const headerColor = isDark ? '#262522' : '#EAE8E1';
+    const nativeStatusColor = isDark ? '#1C1B19' : '#F5F4EF';
+    const webHeaderColor = isDark ? '#262522' : '#EAE8E1';
 
     if (isDark) {
       document.documentElement.classList.add('dark');
@@ -322,29 +335,83 @@ export default function App() {
 
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta) {
-      themeMeta.setAttribute('content', headerColor);
+      themeMeta.setAttribute('content', webHeaderColor);
     }
 
-    try {
-      const capStatusBar = (window as unknown as {
-        Capacitor?: {
-          Plugins?: {
-            StatusBar?: {
-              setBackgroundColor?: (opts: { color: string }) => Promise<void> | void;
-              setStyle?: (opts: { style: string }) => Promise<void> | void;
-            };
-          };
-        };
-      }).Capacitor?.Plugins?.StatusBar;
-
-      if (capStatusBar) {
-        capStatusBar.setBackgroundColor?.({ color: headerColor });
-        capStatusBar.setStyle?.({ style: isDark ? 'DARK' : 'LIGHT' });
-      }
-    } catch {
-      // Non-Capacitor browser fallback
+    if (Capacitor.isNativePlatform()) {
+      CapStatusBar.setOverlaysWebView({ overlay: false }).catch(() => {});
+      CapStatusBar.setBackgroundColor({ color: nativeStatusColor }).catch(() => {});
+      CapStatusBar.setStyle({ style: isDark ? StatusBarStyle.Dark : StatusBarStyle.Light }).catch(() => {});
     }
   }, [isDark]);
+
+  // Hardware Back Button Handler for Native Android
+  const backStateRef = useRef({
+    isAdminOpen,
+    selectedPost,
+    readingPdfPost,
+    legalModal,
+    interstitial,
+    activeTab,
+    searchQuery,
+  });
+
+  useEffect(() => {
+    backStateRef.current = {
+      isAdminOpen,
+      selectedPost,
+      readingPdfPost,
+      legalModal,
+      interstitial,
+      activeTab,
+      searchQuery,
+    };
+  }, [isAdminOpen, selectedPost, readingPdfPost, legalModal, interstitial, activeTab, searchQuery]);
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+
+    let listenerHandle: { remove: () => void } | null = null;
+
+    const initBackButton = async () => {
+      try {
+        listenerHandle = await CapApp.addListener('backButton', ({ canGoBack }) => {
+          const state = backStateRef.current;
+          if (state.interstitial.isOpen) {
+            setInterstitial((prev) => ({ ...prev, isOpen: false }));
+          } else if (state.isAdminOpen) {
+            handleCloseAdmin();
+          } else if (state.readingPdfPost) {
+            handleClosePdf();
+          } else if (state.selectedPost) {
+            handleSelectPost(null);
+          } else if (state.legalModal.isOpen) {
+            handleCloseLegal();
+          } else if (state.searchQuery.trim().length > 0) {
+            setSearchQuery('');
+          } else if (state.activeTab !== 'recent') {
+            handleTabChange('recent');
+          } else {
+            if (canGoBack && window.history.length > 1) {
+              window.history.back();
+            } else {
+              CapApp.exitApp();
+            }
+          }
+        });
+      } catch (err) {
+        console.warn('Capacitor backButton listener init error:', err);
+      }
+    };
+
+    initBackButton();
+
+    return () => {
+      if (listenerHandle) {
+        listenerHandle.remove();
+      }
+    };
+  }, []);
 
   // Persist favorites
   useEffect(() => {
@@ -385,8 +452,16 @@ export default function App() {
         );
       }
 
-      // Safe official store redirect in new tab
-      window.open(storeUrl, '_blank', 'noopener,noreferrer');
+      // Safe official store redirect in browser or native system browser
+      if (Capacitor.isNativePlatform()) {
+        try {
+          await CapBrowser.open({ url: storeUrl, windowName: '_system' });
+        } catch {
+          window.open(storeUrl, '_system');
+        }
+      } else {
+        window.open(storeUrl, '_blank', 'noopener,noreferrer');
+      }
 
       setIsDownloading((prev) => ({ ...prev, [post.id]: false }));
     };

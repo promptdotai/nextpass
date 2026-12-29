@@ -1,0 +1,73 @@
+name: Build Android APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    name: Build Nextpass Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js (v20)
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Setup Java JDK (Java 17 Temurin)
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'gradle'
+
+      - name: Install NPM Dependencies
+        run: npm ci || npm install
+
+      - name: Build Production Web App
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: npm run build
+
+      - name: Copy Custom Nextpass App Icons
+        run: |
+          if [ -f "public/icon-512.png" ]; then
+            echo "Applying custom Nextpass icon to Android mipmap folders..."
+            for dir in android/app/src/main/res/mipmap-*; do
+              if [ -d "$dir" ] && [ "$dir" != "android/app/src/main/res/mipmap-anydpi-v26" ]; then
+                cp public/icon-512.png "$dir/ic_launcher.png"
+                cp public/icon-512.png "$dir/ic_launcher_round.png"
+                cp public/icon-512.png "$dir/ic_launcher_foreground.png"
+              fi
+            done
+            echo "Icons applied successfully."
+          else
+            echo "public/icon-512.png not found, keeping default icons."
+          fi
+
+      - name: Sync Capacitor Android Native Assets
+        run: npx cap sync android
+
+      - name: Build Debug APK with Gradle
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --stacktrace
+
+      - name: Upload Debug APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nextpass-Pro-Android-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

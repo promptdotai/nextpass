@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Nextpass</string>
+    <string name="title_activity_main">Nextpass</string>
+    <string name="package_name">com.nextpass.app</string>
+    <string name="custom_url_scheme">com.nextpass.app</string>
+</resources>

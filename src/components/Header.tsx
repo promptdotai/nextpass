@@ -20,6 +20,7 @@ import { LANGUAGES } from '../services/translations';
 import { LegalTabType } from './LegalModal';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { InstallGuideModal } from './InstallGuideModal';
+import { Capacitor } from '@capacitor/core';
 
 interface HeaderProps {
   searchQuery: string;
@@ -53,6 +54,7 @@ export const Header: React.FC<HeaderProps> = ({
   const [showInstallGuide, setShowInstallGuide] = useState(false);
 
   const { isInstallable, isInstalled, isIOS, promptInstall } = usePWAInstall();
+  const isNative = Capacitor.isNativePlatform();
 
   const handleInstallClick = async () => {
     setIsProfileMenuOpen(false);
@@ -87,30 +89,18 @@ export const Header: React.FC<HeaderProps> = ({
   const activeLangObj = LANGUAGES.find((l) => l.id === currentLang) || LANGUAGES[0];
 
   return (
-    <header className="sticky top-0 z-30 w-full bg-[#EAE8E1]/95 dark:bg-[#262522]/95 backdrop-blur-md border-b border-[#E0DDD5] dark:border-[#363430] transition-colors">
+    <header className="sticky top-0 z-30 w-full pt-[env(safe-area-inset-top)] bg-[#EAE8E1]/95 dark:bg-[#262522]/95 backdrop-blur-md border-b border-[#E0DDD5] dark:border-[#363430] transition-colors">
       <div className="max-w-7xl mx-auto px-3 sm:px-4 py-2.5">
-        {/* Top 3-Zone Row: Search | Nextpass Brand in Center | Lang, Theme & Profile on Right */}
+        {/* Top Row: Nextpass Brand on Top-Left | Search, Lang, Theme & Profile on Right */}
         <div className="flex items-center justify-between gap-2">
-          {/* Left Zone: Search Toggle */}
-          <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              onClick={() => setIsSearchExpanded(!isSearchExpanded)}
-              className="w-9 h-9 rounded-[8px] flex items-center justify-center bg-[#F5F4EF] hover:bg-[#E0DDD5]/70 dark:bg-[#1C1B19] dark:hover:bg-[#363430] text-[#1A1918] dark:text-[#F0EFEA] transition-colors active:scale-[0.97] border border-[#E0DDD5] dark:border-[#363430]"
-              aria-label="Search"
-              title={t.searchPlaceholder}
-            >
-              <Search className="w-4 h-4 text-[#D97757]" />
-            </button>
-          </div>
-
-          {/* Center Zone: Editorial Nextpass Logo & Title */}
+          {/* Top-Left Zone: Editorial Nextpass Logo & Title with Warm Terracotta Branding */}
           <div
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="flex items-center gap-2.5 cursor-pointer select-none group active:scale-[0.98] transition-transform duration-150"
+            className="flex items-center gap-2.5 cursor-pointer select-none group active:scale-[0.98] transition-transform duration-150 shrink-0"
           >
-            <div className="relative w-8 h-8 rounded-[8px] overflow-hidden border border-[#E0DDD5] dark:border-[#363430] shrink-0 bg-[#1C1B19]">
+            <div className="relative w-8 h-8 rounded-[8px] overflow-hidden border border-[#D97757]/40 shrink-0 bg-[#D97757] flex items-center justify-center shadow-xs">
               <img
-                src="/assets/aistudio/nextpass_icon.png"
+                src="/icon-512.png"
                 alt="Nextpass Logo"
                 className="w-full h-full object-cover"
               />
@@ -125,8 +115,18 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           </div>
 
-          {/* Right Zone: 5-Language Switcher, Theme & Profile/Admin */}
+          {/* Right Zone: Search, 5-Language Switcher, Install, Theme & Profile/Admin */}
           <div className="flex items-center gap-1.5 shrink-0">
+            {/* Search Toggle Button */}
+            <button
+              onClick={() => setIsSearchExpanded(!isSearchExpanded)}
+              className="w-9 h-9 rounded-[8px] flex items-center justify-center bg-[#F5F4EF] hover:bg-[#E0DDD5]/70 dark:bg-[#1C1B19] dark:hover:bg-[#363430] text-[#1A1918] dark:text-[#F0EFEA] transition-colors active:scale-[0.97] border border-[#E0DDD5] dark:border-[#363430]"
+              aria-label="Search"
+              title={t.searchPlaceholder}
+            >
+              <Search className="w-4 h-4 text-[#D97757]" />
+            </button>
+
             {/* 5-Language Switcher Dropdown */}
             <div className="relative">
               <button
@@ -178,8 +178,8 @@ export const Header: React.FC<HeaderProps> = ({
               )}
             </div>
 
-            {/* PWA Install Button (when install prompt is ready) */}
-            {isInstallable && !isInstalled && (
+            {/* PWA Install Button (only on web browser when install prompt is ready) */}
+            {!isNative && isInstallable && !isInstalled && (
               <button
                 onClick={async () => {
                   const success = await promptInstall();
@@ -237,21 +237,23 @@ export const Header: React.FC<HeaderProps> = ({
                       </span>
                     </div>
 
-                    {/* PWA / App Install option */}
-                    <div className="pt-1">
-                      <button
-                        onClick={handleInstallClick}
-                        className="w-full flex items-center justify-between px-2.5 py-2 rounded-[8px] text-xs text-[#1A1918] dark:text-[#F0EFEA] bg-[#F5F4EF] dark:bg-[#1C1B19] hover:border-[#D97757] border border-[#E0DDD5] dark:border-[#363430] transition-colors font-medium active:scale-[0.98]"
-                      >
-                        <div className="flex items-center gap-2">
-                          <Smartphone className="w-3.5 h-3.5 text-[#D97757] shrink-0" />
-                          <span className="truncate">{isInstalled ? 'App Installed' : 'Install Nextpass (APK/PWA)'}</span>
-                        </div>
-                        <span className="text-[10px] px-1.5 py-0.5 rounded-[6px] bg-[#D97757] text-white font-semibold shrink-0">
-                          {isInstalled ? 'Open' : isInstallable ? 'Install' : 'How To'}
-                        </span>
-                      </button>
-                    </div>
+                    {/* PWA / App Install option (hidden in native app) */}
+                    {!isNative && (
+                      <div className="pt-1">
+                        <button
+                          onClick={handleInstallClick}
+                          className="w-full flex items-center justify-between px-2.5 py-2 rounded-[8px] text-xs text-[#1A1918] dark:text-[#F0EFEA] bg-[#F5F4EF] dark:bg-[#1C1B19] hover:border-[#D97757] border border-[#E0DDD5] dark:border-[#363430] transition-colors font-medium active:scale-[0.98]"
+                        >
+                          <div className="flex items-center gap-2">
+                            <Smartphone className="w-3.5 h-3.5 text-[#D97757] shrink-0" />
+                            <span className="truncate">{isInstalled ? 'App Installed' : 'Install Nextpass (APK/PWA)'}</span>
+                          </div>
+                          <span className="text-[10px] px-1.5 py-0.5 rounded-[6px] bg-[#D97757] text-white font-semibold shrink-0">
+                            {isInstalled ? 'Open' : isInstallable ? 'Install' : 'How To'}
+                          </span>
+                        </button>
+                      </div>
+                    )}
 
                     {/* Legal Items */}
                     <div className="pt-1 space-y-0.5">

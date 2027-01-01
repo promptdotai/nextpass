@@ -39,24 +39,25 @@ jobs:
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
         run: npm run build
 
-      - name: Copy Custom Nextpass App Icons
+      - name: Sync Capacitor Android Native Assets
+        run: npx cap sync android
+
+      - name: Force Custom Nextpass Icons & Remove Adaptive Vector Override
         run: |
           if [ -f "public/icon-512.png" ]; then
             echo "Applying custom Nextpass icon to Android mipmap folders..."
+            rm -rf android/app/src/main/res/mipmap-anydpi-v26
             for dir in android/app/src/main/res/mipmap-*; do
-              if [ -d "$dir" ] && [ "$dir" != "android/app/src/main/res/mipmap-anydpi-v26" ]; then
+              if [ -d "$dir" ]; then
                 cp public/icon-512.png "$dir/ic_launcher.png"
                 cp public/icon-512.png "$dir/ic_launcher_round.png"
                 cp public/icon-512.png "$dir/ic_launcher_foreground.png"
               fi
             done
-            echo "Icons applied successfully."
+            echo "Icons applied and mipmap-anydpi-v26 removed successfully."
           else
             echo "public/icon-512.png not found, keeping default icons."
           fi
-
-      - name: Sync Capacitor Android Native Assets
-        run: npx cap sync android
 
       - name: Build Debug APK with Gradle
         run: |

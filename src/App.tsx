@@ -49,6 +49,7 @@ import { App as CapApp } from '@capacitor/app';
 import { StatusBar as CapStatusBar, Style as StatusBarStyle } from '@capacitor/status-bar';
 import { SplashScreen as CapSplashScreen } from '@capacitor/splash-screen';
 import { Browser as CapBrowser } from '@capacitor/browser';
+import { recordPageView, ActiveReadingTracker } from './services/analyticsService';
 
 const isPathAdmin = (): boolean => {
   if (typeof window === 'undefined') return false;
@@ -417,6 +418,61 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('nextpass_favorites_v1', JSON.stringify(favorites));
   }, [favorites]);
+
+  // Active reading & page analytics tracker for blog reader, PDFs, and tabs
+  const activeReadingTrackerRef = useRef<ActiveReadingTracker | null>(null);
+
+  useEffect(() => {
+    if (selectedPost) {
+      if (activeReadingTrackerRef.current) {
+        activeReadingTrackerRef.current.stop();
+      }
+      activeReadingTrackerRef.current = recordPageView({
+        path: `/post/${selectedPost.id}`,
+        language: currentLang,
+        post_id: selectedPost.id,
+        post_title: getPostTitle(selectedPost, currentLang),
+        category: selectedPost.category,
+      });
+
+      return () => {
+        if (activeReadingTrackerRef.current) {
+          activeReadingTrackerRef.current.stop();
+          activeReadingTrackerRef.current = null;
+        }
+      };
+    } else if (readingPdfPost) {
+      if (activeReadingTrackerRef.current) {
+        activeReadingTrackerRef.current.stop();
+      }
+      activeReadingTrackerRef.current = recordPageView({
+        path: `/read/${readingPdfPost.id}`,
+        language: currentLang,
+        post_id: readingPdfPost.id,
+        post_title: getPostTitle(readingPdfPost, currentLang),
+        category: readingPdfPost.category || 'pdf_books',
+      });
+
+      return () => {
+        if (activeReadingTrackerRef.current) {
+          activeReadingTrackerRef.current.stop();
+          activeReadingTrackerRef.current = null;
+        }
+      };
+    } else {
+      const tabPaths: Record<ActiveTab, string> = {
+        recent: '/',
+        category: '/category',
+        video_pdf: '/video',
+        favorite: '/favorite',
+      };
+      recordPageView({
+        path: tabPaths[activeTab] || '/',
+        language: currentLang,
+        category: activeTab,
+      });
+    }
+  }, [selectedPost?.id, readingPdfPost?.id, activeTab, currentLang]);
 
   // Official Store Redirect handler (AdSense, AdMob & Google Play policy compliant - No direct APK hosting)
   const handleDownloadRequest = (post: PostItem) => {
@@ -932,6 +988,12 @@ export default function App() {
             adSettings={adSettings}
             onUpdateAdSettings={handleUpdateAdSettings}
             onDeleteComment={handleDeleteComment}
+            onViewPost={(postId) => {
+              const target = posts.find((p) => p.id === postId);
+              if (target) {
+                handleSelectPost(target);
+              }
+            }}
             t={t}
           />
         </ErrorBoundary>

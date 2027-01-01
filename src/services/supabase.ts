@@ -457,7 +457,28 @@ CREATE TABLE IF NOT EXISTS public.contact_inquiries (
 );
 
 -- ========================================================
--- 6. HIGH-PERFORMANCE SPEED INDEXES
+-- 6. REAL-TIME PAGE ANALYTICS & BOT TRACKING TABLE
+-- ========================================================
+CREATE TABLE IF NOT EXISTS public.page_analytics (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  session_id TEXT NOT NULL,
+  path TEXT NOT NULL,
+  platform TEXT NOT NULL DEFAULT 'web',
+  visitor_type TEXT NOT NULL DEFAULT 'human',
+  bot_name TEXT,
+  device_type TEXT NOT NULL DEFAULT 'Desktop',
+  language TEXT NOT NULL DEFAULT 'en',
+  referrer TEXT,
+  post_id TEXT,
+  post_title TEXT,
+  category TEXT,
+  read_duration_sec INTEGER DEFAULT 0,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- ========================================================
+-- 7. HIGH-PERFORMANCE SPEED INDEXES
 -- ========================================================
 CREATE INDEX IF NOT EXISTS idx_posts_category ON public.posts(category);
 CREATE INDEX IF NOT EXISTS idx_posts_type ON public.posts(type);
@@ -467,6 +488,10 @@ CREATE INDEX IF NOT EXISTS idx_posts_trending ON public.posts(is_trending);
 CREATE INDEX IF NOT EXISTS idx_comments_post_id ON public.comments(post_id);
 CREATE INDEX IF NOT EXISTS idx_comments_created_at ON public.comments(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_contact_inquiries_created_at ON public.contact_inquiries(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_page_analytics_created_at ON public.page_analytics(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_page_analytics_visitor_type ON public.page_analytics(visitor_type);
+CREATE INDEX IF NOT EXISTS idx_page_analytics_session_id ON public.page_analytics(session_id);
+CREATE INDEX IF NOT EXISTS idx_page_analytics_post_id ON public.page_analytics(post_id);
 
 -- ========================================================
 -- 7. PUBLIC STORAGE BUCKETS (WebP Thumbnails, APKs, PDFs)
@@ -486,6 +511,17 @@ ALTER TABLE public.comments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.ad_settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.site_settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.contact_inquiries ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.page_analytics ENABLE ROW LEVEL SECURITY;
+
+-- Page Analytics Policies (Public Insert, Public Read for Admin Dashboard)
+DROP POLICY IF EXISTS "Public Read Analytics" ON public.page_analytics;
+CREATE POLICY "Public Read Analytics" ON public.page_analytics FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Public Insert Analytics" ON public.page_analytics;
+CREATE POLICY "Public Insert Analytics" ON public.page_analytics FOR INSERT WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Public Update Analytics" ON public.page_analytics;
+CREATE POLICY "Public Update Analytics" ON public.page_analytics FOR UPDATE USING (true);
 
 -- Posts Table Policies (Public Read, Admin Write)
 DROP POLICY IF EXISTS "Public Read Posts" ON public.posts;

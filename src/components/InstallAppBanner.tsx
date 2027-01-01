@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Download, X } from 'lucide-react';
+import { Capacitor } from '@capacitor/core';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { TranslationDictionary, Language } from '../types';
 import { InstallGuideModal } from './InstallGuideModal';
@@ -10,6 +11,10 @@ interface InstallAppBannerProps {
 }
 
 export const InstallAppBanner: React.FC<InstallAppBannerProps> = ({ currentLang }) => {
+  if (Capacitor.isNativePlatform()) {
+    return null;
+  }
+
   const { isInstallable, isInstalled, isIOS, promptInstall } = usePWAInstall();
   const [isDismissed, setIsDismissed] = useState(true);
   const [showGuideModal, setShowGuideModal] = useState(false);

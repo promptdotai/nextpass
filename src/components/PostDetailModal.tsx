@@ -35,6 +35,7 @@ import {
 } from '../types';
 import { handleImageError } from '../utils/mediaFallback';
 import { isYouTubeUrl, getYouTubeEmbedUrl, getYouTubeWatchUrl } from '../utils/youtube';
+import { formatArticleContent } from '../utils/markdownParser';
 import { NativeAdCard } from './NativeAdCard';
 
 interface PostDetailModalProps {
@@ -507,7 +508,7 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
             {/* 4. Rich Formatted Article Body with H1, H2, H3 hierarchy */}
             <div
               className={`prose prose-sm sm:prose-base dark:prose-invert max-w-none prose-headings:font-serif prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-[#1A1918] dark:prose-headings:text-[#F0EFEA] prose-a:text-[#D97757] prose-h1:text-xl prose-h2:text-lg prose-h2:mt-6 prose-h2:mb-3 prose-h3:text-base prose-h3:mt-4 prose-p:leading-relaxed prose-li:leading-relaxed text-[#1A1918] dark:text-[#F0EFEA] ${fontClasses[fontSizeLevel]} space-y-3 leading-relaxed`}
-              dangerouslySetInnerHTML={{ __html: localizedContent }}
+              dangerouslySetInnerHTML={{ __html: formatArticleContent(localizedContent) }}
             />
 
             {/* Related Articles & Resources Section (3-card SEO internal linking) */}

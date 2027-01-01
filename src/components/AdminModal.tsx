@@ -31,6 +31,7 @@ import {
   Image as ImageIcon,
   Download,
   CheckCircle2,
+  BarChart3,
 } from 'lucide-react';
 import {
   PostItem,
@@ -49,6 +50,7 @@ import { SUPABASE_SQL_SETUP } from '../services/supabase';
 import { optimizeDiscoverImage } from '../utils/imageOptimizer';
 import { extractYouTubeId, getYouTubeEmbedUrl, getYouTubeThumbnail } from '../utils/youtube';
 import { generateSitemapXml, downloadSitemapFile, getSitemapUrlCount } from '../utils/sitemapGenerator';
+import { AnalyticsDashboard } from './admin/AnalyticsDashboard';
 
 interface AdminModalProps {
   isOpen: boolean;
@@ -61,10 +63,11 @@ interface AdminModalProps {
   adSettings: UniversalAdSettings;
   onUpdateAdSettings: (settings: UniversalAdSettings) => Promise<void>;
   onDeleteComment?: (postId: string, commentId: string) => Promise<void>;
+  onViewPost?: (postId: string) => void;
   t: TranslationDictionary;
 }
 
-type AdminTab = 'overview' | 'ads' | 'content' | 'comments' | 'database' | 'seo';
+type AdminTab = 'overview' | 'analytics' | 'ads' | 'content' | 'comments' | 'database' | 'seo';
 
 const ADMIN_PIN_STORAGE_KEY = 'nextpass_admin_pin_v1';
 const DEFAULT_STRONG_ADMIN_PIN = '849273';
@@ -104,6 +107,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
   adSettings,
   onUpdateAdSettings,
   onDeleteComment,
+  onViewPost,
   t,
 }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -703,6 +707,22 @@ export const AdminModal: React.FC<AdminModalProps> = ({
 
               <button
                 onClick={() => {
+                  setActiveTab('analytics');
+                  setIsFormOpen(false);
+                }}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] text-xs font-semibold whitespace-nowrap transition-all active:scale-[0.96] ${
+                  activeTab === 'analytics'
+                    ? 'bg-[#D97757] text-white shadow-xs'
+                    : 'text-[#5C5A55] dark:text-[#A8A49B] hover:text-[#1A1918] dark:hover:text-[#F0EFEA] hover:bg-[#F5F4EF] dark:hover:bg-[#1C1B19]'
+                }`}
+              >
+                <BarChart3 className="w-3.5 h-3.5 text-current" />
+                <span>Analytics</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse ml-0.5" />
+              </button>
+
+              <button
+                onClick={() => {
                   setActiveTab('ads');
                   setIsFormOpen(false);
                 }}
@@ -959,6 +979,21 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                     </div>
                   </div>
                 </div>
+              )}
+
+              {/* ======================================================== */}
+              {/* TAB: YOUTUBE STUDIO REAL-TIME ANALYTICS DASHBOARD        */}
+              {/* ======================================================== */}
+              {activeTab === 'analytics' && (
+                <AnalyticsDashboard
+                  t={t}
+                  onViewPost={(postId) => {
+                    if (onViewPost) {
+                      onViewPost(postId);
+                      onClose();
+                    }
+                  }}
+                />
               )}
 
               {/* ======================================================== */}

@@ -107,6 +107,7 @@ export const onRequestGet = async (context: {
   request: Request;
   env: Env;
   next: () => Promise<Response>;
+  waitUntil?: (promise: Promise<unknown>) => void;
 }): Promise<Response> => {
   let baseUrl = BASE_URL;
   try {
@@ -121,11 +122,65 @@ export const onRequestGet = async (context: {
   }
 
   const currentDate = new Date().toISOString().split('T')[0];
+  const userAgent = (context.request.headers.get('user-agent') || '').toLowerCase();
+  const sbUrl = (context.env.VITE_SUPABASE_URL || '').replace(/\/$/, '');
+  const sbKey = context.env.VITE_SUPABASE_ANON_KEY || '';
+
+  // Edge Bot Crawler Logging for /sitemap.xml
+  const botPatterns = [
+    { name: 'Googlebot', regex: /googlebot/i },
+    { name: 'Bingbot', regex: /bingbot/i },
+    { name: 'TelegramBot', regex: /telegrambot/i },
+    { name: 'YandexBot', regex: /yandex/i },
+    { name: 'DuckDuckBot', regex: /duckduckbot/i },
+    { name: 'Applebot', regex: /applebot/i },
+    { name: 'Twitterbot', regex: /twitterbot/i },
+    { name: 'FacebookExternalHit', regex: /facebookexternalhit/i },
+    { name: 'Bot Crawler', regex: /crawler|spider|bot|crawl/i },
+  ];
+
+  const matched = botPatterns.find((b) => b.regex.test(userAgent));
+  if (matched && sbUrl && sbKey) {
+    const logSitemapCrawl = async () => {
+      try {
+        const payload = {
+          session_id: `bot_sitemap_${matched.name.toLowerCase()}_${Date.now()}`,
+          path: '/sitemap.xml',
+          platform: 'web',
+          visitor_type: 'bot',
+          bot_name: matched.name,
+          device_type: 'Desktop',
+          language: 'en',
+          referrer: context.request.headers.get('referer') || null,
+          post_id: null,
+          post_title: 'Sitemap XML Index',
+          category: 'seo',
+          read_duration_sec: 1,
+        };
+        await fetch(`${sbUrl}/rest/v1/page_analytics`, {
+          method: 'POST',
+          headers: {
+            apikey: sbKey,
+            Authorization: `Bearer ${sbKey}`,
+            'Content-Type': 'application/json',
+            Prefer: 'return=minimal',
+          },
+          body: JSON.stringify(payload),
+        });
+      } catch {
+        // quiet non-blocking fail
+      }
+    };
+
+    if (typeof context.waitUntil === 'function') {
+      context.waitUntil(logSitemapCrawl());
+    } else {
+      logSitemapCrawl().catch(() => {});
+    }
+  }
 
   // 1. Fetch live posts from Supabase REST API
   let posts: PostRow[] = [];
-  const sbUrl = (context.env.VITE_SUPABASE_URL || '').replace(/\/$/, '');
-  const sbKey = context.env.VITE_SUPABASE_ANON_KEY || '';
 
   if (sbUrl && sbKey) {
     try {

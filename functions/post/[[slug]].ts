@@ -149,6 +149,23 @@ export const onRequest = async (context: PagesContext<Env>): Promise<Response> =
     return next();
   }
 
+  // Extract exact bot name
+  let botName = 'Bot Crawler';
+  const matchedBot = BOT_USER_AGENTS.find((b) => userAgent.includes(b));
+  if (matchedBot) {
+    if (matchedBot === 'googlebot') botName = 'Googlebot';
+    else if (matchedBot === 'bingbot') botName = 'Bingbot';
+    else if (matchedBot === 'telegrambot') botName = 'TelegramBot';
+    else if (matchedBot === 'twitterbot') botName = 'Twitterbot';
+    else if (matchedBot === 'facebookexternalhit') botName = 'FacebookExternalHit';
+    else if (matchedBot === 'whatsapp') botName = 'WhatsApp';
+    else if (matchedBot === 'linkedinbot') botName = 'LinkedInBot';
+    else if (matchedBot === 'applebot') botName = 'Applebot';
+    else if (matchedBot === 'yandex') botName = 'YandexBot';
+    else if (matchedBot === 'duckduckbot') botName = 'DuckDuckBot';
+    else botName = matchedBot.charAt(0).toUpperCase() + matchedBot.slice(1);
+  }
+
   // 2. Extract slug / id from params
   let targetId = '';
   if (Array.isArray(params.slug)) {
@@ -204,6 +221,52 @@ export const onRequest = async (context: PagesContext<Env>): Promise<Response> =
   // If still not found, let client handle 404
   if (!post) {
     return next();
+  }
+
+  // Edge Bot Analytics Ingestion (Non-blocking context.waitUntil)
+  if (sbUrl && sbKey) {
+    const logBotCrawl = async () => {
+      try {
+        let pathname = `/post/${targetId}`;
+        try {
+          pathname = new URL(request.url).pathname;
+        } catch {
+          // fallback
+        }
+        const payload = {
+          session_id: `bot_${botName.toLowerCase()}_${Date.now()}`,
+          path: pathname,
+          platform: 'web',
+          visitor_type: 'bot',
+          bot_name: botName,
+          device_type: 'Desktop',
+          language: 'en',
+          referrer: request.headers.get('referer') || null,
+          post_id: post?.id || targetId,
+          post_title: post?.title || null,
+          category: post?.category || null,
+          read_duration_sec: 1,
+        };
+        await fetch(`${sbUrl}/rest/v1/page_analytics`, {
+          method: 'POST',
+          headers: {
+            apikey: sbKey,
+            Authorization: `Bearer ${sbKey}`,
+            'Content-Type': 'application/json',
+            Prefer: 'return=minimal',
+          },
+          body: JSON.stringify(payload),
+        });
+      } catch {
+        // quiet non-blocking fail
+      }
+    };
+
+    if (typeof context.waitUntil === 'function') {
+      context.waitUntil(logBotCrawl());
+    } else {
+      logBotCrawl().catch(() => {});
+    }
   }
 
   // 4. Generate Semantic Pre-rendered HTML for Crawlers

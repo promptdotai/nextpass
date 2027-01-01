@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   X,
   Shield,
@@ -24,6 +24,7 @@ interface LegalModalProps {
   initialTab?: LegalTabType;
   currentLang: Language;
   t: TranslationDictionary;
+  onOpenAdmin?: () => void;
 }
 
 export const LegalModal: React.FC<LegalModalProps> = ({
@@ -32,8 +33,11 @@ export const LegalModal: React.FC<LegalModalProps> = ({
   initialTab = 'privacy',
   currentLang,
   t,
+  onOpenAdmin,
 }) => {
   const [activeTab, setActiveTab] = useState<LegalTabType>(initialTab);
+  const privacyTabTapCountRef = useRef(0);
+  const privacyTabResetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Contact Form state
   const [contactName, setContactName] = useState('');
@@ -120,6 +124,23 @@ export const LegalModal: React.FC<LegalModalProps> = ({
             onClick={() => {
               setActiveTab('privacy');
               setIsSubmitted(false);
+              if (onOpenAdmin) {
+                if (privacyTabResetTimerRef.current) clearTimeout(privacyTabResetTimerRef.current);
+                privacyTabResetTimerRef.current = setTimeout(() => {
+                  privacyTabTapCountRef.current = 0;
+                  privacyTabResetTimerRef.current = null;
+                }, 3000);
+                privacyTabTapCountRef.current += 1;
+                if (privacyTabTapCountRef.current >= 7) {
+                  privacyTabTapCountRef.current = 0;
+                  if (privacyTabResetTimerRef.current) {
+                    clearTimeout(privacyTabResetTimerRef.current);
+                    privacyTabResetTimerRef.current = null;
+                  }
+                  onClose();
+                  onOpenAdmin();
+                }
+              }
             }}
             className={`flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-t-[8px] transition-all border-b-2 whitespace-nowrap ${
               activeTab === 'privacy'

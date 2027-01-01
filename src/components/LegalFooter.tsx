@@ -1,14 +1,61 @@
-import React from 'react';
+import React, { useRef, useEffect } from 'react';
 import { ShieldCheck, Lock, FileText, AlertTriangle, Mail } from 'lucide-react';
 import { TranslationDictionary } from '../types';
 import { LegalTabType } from './LegalModal';
 
 interface LegalFooterProps {
   onOpenLegal: (tab: LegalTabType) => void;
+  onOpenAdmin?: () => void;
   t: TranslationDictionary;
 }
 
-export const LegalFooter: React.FC<LegalFooterProps> = ({ onOpenLegal, t }) => {
+export const LegalFooter: React.FC<LegalFooterProps> = ({ onOpenLegal, onOpenAdmin, t }) => {
+  const privacyTapCountRef = useRef(0);
+  const privacyResetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const privacyOpenModalTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (privacyResetTimerRef.current) clearTimeout(privacyResetTimerRef.current);
+      if (privacyOpenModalTimerRef.current) clearTimeout(privacyOpenModalTimerRef.current);
+    };
+  }, []);
+
+  const handlePrivacyTap = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (privacyOpenModalTimerRef.current) {
+      clearTimeout(privacyOpenModalTimerRef.current);
+      privacyOpenModalTimerRef.current = null;
+    }
+
+    if (privacyResetTimerRef.current) {
+      clearTimeout(privacyResetTimerRef.current);
+    }
+    privacyResetTimerRef.current = setTimeout(() => {
+      privacyTapCountRef.current = 0;
+      privacyResetTimerRef.current = null;
+    }, 3000);
+
+    privacyTapCountRef.current += 1;
+    const count = privacyTapCountRef.current;
+
+    if (count >= 7 && onOpenAdmin) {
+      privacyTapCountRef.current = 0;
+      if (privacyResetTimerRef.current) {
+        clearTimeout(privacyResetTimerRef.current);
+        privacyResetTimerRef.current = null;
+      }
+      onOpenAdmin();
+    } else if (count === 1) {
+      privacyOpenModalTimerRef.current = setTimeout(() => {
+        onOpenLegal('privacy');
+        privacyOpenModalTimerRef.current = null;
+      }, 350);
+    }
+  };
+
   return (
     <footer className="mt-8 pt-6 pb-6 border-t border-[#E0DDD5] dark:border-[#363430] text-center space-y-4">
       {/* Brand & Mission Tagline */}
@@ -36,7 +83,7 @@ export const LegalFooter: React.FC<LegalFooterProps> = ({ onOpenLegal, t }) => {
       {/* Compliance & Legal Navigation Links */}
       <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs font-semibold px-4 text-[#5C5A55] dark:text-[#A8A49B]">
         <button
-          onClick={() => onOpenLegal('privacy')}
+          onClick={handlePrivacyTap}
           className="hover:text-[#D97757] flex items-center gap-1 transition-colors active:scale-[0.98]"
         >
           <Lock className="w-3 h-3 text-[#D97757]" />

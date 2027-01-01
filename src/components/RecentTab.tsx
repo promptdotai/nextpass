@@ -30,6 +30,7 @@ interface RecentTabProps {
   favorites: string[];
   onToggleFavorite: (id: string) => void;
   onOpenLegal: (tab: LegalTabType) => void;
+  onOpenAdmin?: () => void;
   t: TranslationDictionary;
   currentLang: Language;
   isRtl?: boolean;
@@ -42,6 +43,7 @@ export const RecentTab: React.FC<RecentTabProps> = ({
   favorites,
   onToggleFavorite,
   onOpenLegal,
+  onOpenAdmin,
   t,
   currentLang,
   isRtl = false,
@@ -284,7 +286,7 @@ export const RecentTab: React.FC<RecentTabProps> = ({
       </section>
 
       {/* Compliance & Legal Footer */}
-      <LegalFooter onOpenLegal={onOpenLegal} t={t} />
+      <LegalFooter onOpenLegal={onOpenLegal} onOpenAdmin={onOpenAdmin} t={t} />
     </div>
   );
 };

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   Search,
   Sun,
@@ -11,7 +11,6 @@ import {
   FileText,
   AlertTriangle,
   Mail,
-  Sliders,
   Smartphone,
   Download,
 } from 'lucide-react';
@@ -50,7 +49,6 @@ export const Header: React.FC<HeaderProps> = ({
   const [isLangMenuOpen, setIsLangMenuOpen] = useState(false);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [isSearchExpanded, setIsSearchExpanded] = useState(false);
-  const [profileTapCount, setProfileTapCount] = useState(0);
   const [showInstallGuide, setShowInstallGuide] = useState(false);
 
   const { isInstallable, isInstalled, isIOS, promptInstall } = usePWAInstall();
@@ -72,17 +70,52 @@ export const Header: React.FC<HeaderProps> = ({
     }
   };
 
-  // Profile icon 5-tap detection to unlock Admin directly
-  const handleProfileTap = () => {
-    const nextCount = profileTapCount + 1;
-    setProfileTapCount(nextCount);
-    if (nextCount >= 5) {
-      setProfileTapCount(0);
+  // Secret 7-tap counter on "Privacy Policy" (resetting after 3 seconds of inactivity)
+  const privacyTapCountRef = useRef(0);
+  const privacyResetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const privacyOpenModalTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (privacyResetTimerRef.current) clearTimeout(privacyResetTimerRef.current);
+      if (privacyOpenModalTimerRef.current) clearTimeout(privacyOpenModalTimerRef.current);
+    };
+  }, []);
+
+  const handlePrivacyTap = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (privacyOpenModalTimerRef.current) {
+      clearTimeout(privacyOpenModalTimerRef.current);
+      privacyOpenModalTimerRef.current = null;
+    }
+
+    if (privacyResetTimerRef.current) {
+      clearTimeout(privacyResetTimerRef.current);
+    }
+    privacyResetTimerRef.current = setTimeout(() => {
+      privacyTapCountRef.current = 0;
+      privacyResetTimerRef.current = null;
+    }, 3000);
+
+    privacyTapCountRef.current += 1;
+    const count = privacyTapCountRef.current;
+
+    if (count >= 7) {
+      privacyTapCountRef.current = 0;
+      if (privacyResetTimerRef.current) {
+        clearTimeout(privacyResetTimerRef.current);
+        privacyResetTimerRef.current = null;
+      }
       setIsProfileMenuOpen(false);
       onOpenAdmin();
-    } else {
-      setTimeout(() => setProfileTapCount(0), 2000);
-      setIsProfileMenuOpen(!isProfileMenuOpen);
+    } else if (count === 1) {
+      privacyOpenModalTimerRef.current = setTimeout(() => {
+        setIsProfileMenuOpen(false);
+        onOpenLegal('privacy');
+        privacyOpenModalTimerRef.current = null;
+      }, 350);
     }
   };
 
@@ -205,17 +238,13 @@ export const Header: React.FC<HeaderProps> = ({
               {isDark ? <Sun className="w-4 h-4 text-[#D97757]" /> : <Moon className="w-4 h-4 text-[#5C5A55]" />}
             </button>
 
-            {/* User Profile / Compliance & Admin Menu Trigger */}
+            {/* User Profile & Compliance Menu Trigger */}
             <div className="relative">
               <button
-                onClick={handleProfileTap}
-                className={`w-9 h-9 rounded-[8px] flex items-center justify-center transition-colors active:scale-[0.97] border ${
-                  profileTapCount > 0
-                    ? 'bg-[#D97757] text-white border-[#D97757]'
-                    : 'bg-[#F5F4EF] dark:bg-[#1C1B19] text-[#1A1918] dark:text-[#F0EFEA] border-[#E0DDD5] dark:border-[#363430] hover:bg-[#E0DDD5]/70 dark:hover:bg-[#363430]'
-                }`}
-                title={profileTapCount > 0 ? `${5 - profileTapCount} ${t.tapToAdmin}` : t.profileAdmin}
-                aria-label={t.profileAdmin}
+                onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
+                className="w-9 h-9 rounded-[8px] flex items-center justify-center transition-colors active:scale-[0.97] border bg-[#F5F4EF] dark:bg-[#1C1B19] text-[#1A1918] dark:text-[#F0EFEA] border-[#E0DDD5] dark:border-[#363430] hover:bg-[#E0DDD5]/70 dark:hover:bg-[#363430]"
+                title={t.legalTitle}
+                aria-label={t.legalTitle}
               >
                 <User className="w-4 h-4 text-[#D97757]" />
               </button>
@@ -258,10 +287,7 @@ export const Header: React.FC<HeaderProps> = ({
                     {/* Legal Items */}
                     <div className="pt-1 space-y-0.5">
                       <button
-                        onClick={() => {
-                          setIsProfileMenuOpen(false);
-                          onOpenLegal('privacy');
-                        }}
+                        onClick={handlePrivacyTap}
                         className="w-full flex items-center gap-2 px-2.5 py-2 rounded-[8px] text-xs text-[#1A1918] dark:text-[#F0EFEA] hover:bg-[#F5F4EF] dark:hover:bg-[#1C1B19] transition-colors"
                       >
                         <Shield className="w-3.5 h-3.5 text-[#D97757] shrink-0" />
@@ -299,25 +325,6 @@ export const Header: React.FC<HeaderProps> = ({
                       >
                         <Mail className="w-3.5 h-3.5 text-[#D97757] shrink-0" />
                         <span>{t.legalAboutContact}</span>
-                      </button>
-                    </div>
-
-                    {/* Admin Divider */}
-                    <div className="pt-1 border-t border-[#E0DDD5] dark:border-[#363430]">
-                      <button
-                        onClick={() => {
-                          setIsProfileMenuOpen(false);
-                          onOpenAdmin();
-                        }}
-                        className="w-full flex items-center justify-between px-2.5 py-2 rounded-[8px] text-xs font-semibold text-[#1A1918] dark:text-[#F0EFEA] hover:bg-[#D97757]/12 hover:text-[#D97757] transition-colors"
-                      >
-                        <div className="flex items-center gap-2">
-                          <Sliders className="w-3.5 h-3.5 text-[#5C5A55] dark:text-[#A8A49B]" />
-                          <span>Admin & DB Manager</span>
-                        </div>
-                        <span className="text-[10px] px-1.5 py-0.5 rounded-[6px] bg-[#F5F4EF] dark:bg-[#1C1B19] border border-[#E0DDD5] dark:border-[#363430] text-[#5C5A55] dark:text-[#A8A49B]">
-                          {supabaseConfig.isConnected ? 'Live DB' : 'Offline'}
-                        </span>
                       </button>
                     </div>
                   </div>

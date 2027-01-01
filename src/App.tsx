@@ -340,9 +340,18 @@ export default function App() {
     }
 
     if (Capacitor.isNativePlatform()) {
-      CapStatusBar.setOverlaysWebView({ overlay: false }).catch(() => {});
-      CapStatusBar.setBackgroundColor({ color: nativeStatusColor }).catch(() => {});
-      CapStatusBar.setStyle({ style: isDark ? StatusBarStyle.Dark : StatusBarStyle.Light }).catch(() => {});
+      const syncStatusBar = async () => {
+        try {
+          await CapStatusBar.setOverlaysWebView({ overlay: false });
+          await CapStatusBar.setBackgroundColor({ color: nativeStatusColor });
+          await CapStatusBar.setStyle({
+            style: isDark ? StatusBarStyle.Dark : StatusBarStyle.Light,
+          });
+        } catch {
+          // Ignore on unsupported webviews
+        }
+      };
+      void syncStatusBar();
     }
   }, [isDark]);
 
@@ -901,6 +910,7 @@ export default function App() {
                   favorites={favorites}
                   onToggleFavorite={handleToggleFavorite}
                   onOpenLegal={handleOpenLegal}
+                  onOpenAdmin={handleOpenAdmin}
                   t={t}
                   currentLang={currentLang}
                   isRtl={isRtl}
@@ -1032,6 +1042,7 @@ export default function App() {
           initialTab={legalModal.tab}
           currentLang={currentLang}
           t={t}
+          onOpenAdmin={handleOpenAdmin}
         />
 
         {/* Google AdSense / AdMob Compliant Cookie & Consent Banner */}

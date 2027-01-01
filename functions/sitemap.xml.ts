@@ -152,10 +152,13 @@ export const onRequestGet = async (context: {
           device_type: 'Desktop',
           language: 'en',
           referrer: context.request.headers.get('referer') || null,
+          referral_code: null,
           post_id: null,
           post_title: 'Sitemap XML Index',
           category: 'seo',
           read_duration_sec: 1,
+          ad_impressions: 0,
+          ad_clicks: 0,
         };
         await fetch(`${sbUrl}/rest/v1/page_analytics`, {
           method: 'POST',

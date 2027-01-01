@@ -15,15 +15,44 @@ export interface PageAnalyticsRecord {
   device_type: DeviceType;
   language: string;
   referrer?: string | null;
+  referral_code?: string | null;
   post_id?: string | null;
   post_title?: string | null;
   category?: string | null;
   read_duration_sec: number;
+  ad_impressions: number;
+  ad_clicks: number;
   created_at: string;
   updated_at?: string;
 }
 
 export type AnalyticsTimeRange = 'today' | '7days' | '30days' | 'all';
+
+export interface TopPostMonetization {
+  post_id: string;
+  post_title: string;
+  category?: string;
+  views: number;
+  avg_read_sec: number;
+  ad_impressions: number;
+  ad_clicks: number;
+  ctr_percentage: number;
+  estimated_rpm: number;
+  estimated_revenue: number;
+}
+
+export interface PartnerReferralStat {
+  ref_code: string;
+  partner_name?: string;
+  total_visits: number;
+  human_readers: number;
+  bot_crawls: number;
+  avg_read_sec: number;
+  ad_impressions: number;
+  ad_clicks: number;
+  ctr_percentage: number;
+  estimated_revenue: number;
+}
 
 export interface AnalyticsSummary {
   totalViews: number;
@@ -31,6 +60,12 @@ export interface AnalyticsSummary {
   uniqueVisitors: number;
   botCrawls: number;
   avgReadDurationSec: number;
+  totalImpressions: number;
+  totalClicks: number;
+  ctrPercentage: number;
+  benchmarkCpm: number;
+  estimatedRevenue: number;
+  effectiveRpm: number;
   platformSplit: {
     web: { count: number; percentage: number };
     android_app: { count: number; percentage: number };
@@ -40,13 +75,8 @@ export interface AnalyticsSummary {
     count: number;
     percentage: number;
   }[];
-  topPosts: {
-    post_id: string;
-    post_title: string;
-    category?: string;
-    views: number;
-    avg_read_sec: number;
-  }[];
+  topPosts: TopPostMonetization[];
+  referralBreakdown: PartnerReferralStat[];
   languageBreakdown: {
     code: string;
     label: string;
@@ -64,11 +94,63 @@ export interface AnalyticsSummary {
     humanViews: number;
     botCrawls: number;
     total: number;
+    adImpressions: number;
+    adClicks: number;
+    revenue: number;
   }[];
   recentActivity: PageAnalyticsRecord[];
 }
 
-const LOCAL_STORAGE_ANALYTICS_KEY = 'nextpass_page_analytics_cache_v1';
+const LOCAL_STORAGE_ANALYTICS_KEY = 'nextpass_page_analytics_cache_v2';
+const BENCHMARK_CPM_STORAGE_KEY = 'nextpass_benchmark_cpm_v1';
+export const DEFAULT_BENCHMARK_CPM = 1.5; // $1.50 per 1,000 views
+
+export const getBenchmarkCPM = (): number => {
+  if (typeof window === 'undefined') return DEFAULT_BENCHMARK_CPM;
+  try {
+    const saved = localStorage.getItem(BENCHMARK_CPM_STORAGE_KEY);
+    if (saved) {
+      const parsed = parseFloat(saved);
+      if (!isNaN(parsed) && parsed >= 0) return parsed;
+    }
+  } catch {
+    // fallback
+  }
+  return DEFAULT_BENCHMARK_CPM;
+};
+
+export const saveBenchmarkCPM = (cpm: number): void => {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(BENCHMARK_CPM_STORAGE_KEY, cpm.toFixed(2));
+  } catch {
+    // ignore
+  }
+};
+
+/**
+ * Capture and persist active ?ref=<code_or_admin> parameter
+ */
+export const getActiveReferralCode = (): string | null => {
+  if (typeof window === 'undefined') return null;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const urlRef = params.get('ref') || params.get('partner');
+    if (urlRef && urlRef.trim().length > 0) {
+      const clean = urlRef.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+      sessionStorage.setItem('nextpass_referral_code', clean);
+      localStorage.setItem('nextpass_referral_code', clean);
+      return clean;
+    }
+
+    const sessionRef = sessionStorage.getItem('nextpass_referral_code');
+    if (sessionRef) return sessionRef;
+
+    return localStorage.getItem('nextpass_referral_code') || null;
+  } catch {
+    return null;
+  }
+};
 
 export const getOrCreateSessionId = (): string => {
   if (typeof window === 'undefined') return 'ssr_session';
@@ -133,9 +215,6 @@ export const detectDeviceType = (): DeviceType => {
   return 'Desktop';
 };
 
-/**
- * Generate a random UUID v4 in browser or node
- */
 export const generateUUID = (): string => {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
     return crypto.randomUUID();
@@ -147,9 +226,6 @@ export const generateUUID = (): string => {
   });
 };
 
-/**
- * Cache local analytics records to ensure offline resilience and instant dashboard response
- */
 const getLocalAnalytics = (): PageAnalyticsRecord[] => {
   try {
     const raw = localStorage.getItem(LOCAL_STORAGE_ANALYTICS_KEY);
@@ -162,13 +238,15 @@ const getLocalAnalytics = (): PageAnalyticsRecord[] => {
 
 const saveLocalAnalytics = (records: PageAnalyticsRecord[]) => {
   try {
-    // Keep last 500 records to prevent storage quota issues
     const trimmed = records.slice(0, 500);
     localStorage.setItem(LOCAL_STORAGE_ANALYTICS_KEY, JSON.stringify(trimmed));
   } catch {
     // ignore
   }
 };
+
+// Current active session record ID to link ad impressions and clicks
+let currentActiveRecordId: string | null = null;
 
 export interface PageViewParams {
   path: string;
@@ -177,6 +255,7 @@ export interface PageViewParams {
   post_title?: string;
   category?: string;
   referrer?: string;
+  referral_code?: string;
 }
 
 export interface ActiveReadingTracker {
@@ -186,7 +265,7 @@ export interface ActiveReadingTracker {
 }
 
 /**
- * Record a pageview and returns an ActiveReadingTracker to continuously log active reading duration
+ * Record a pageview and returns an ActiveReadingTracker
  */
 export const recordPageView = (params: PageViewParams): ActiveReadingTracker => {
   const sessionId = getOrCreateSessionId();
@@ -194,8 +273,11 @@ export const recordPageView = (params: PageViewParams): ActiveReadingTracker => 
   const platform: PlatformType = Capacitor.isNativePlatform() ? 'android_app' : 'web';
   const deviceType = detectDeviceType();
   const language = params.language || 'en';
+  const referralCode = params.referral_code || getActiveReferralCode();
   const recordId = generateUUID();
   const now = new Date().toISOString();
+
+  currentActiveRecordId = recordId;
 
   const record: PageAnalyticsRecord = {
     id: recordId,
@@ -207,10 +289,13 @@ export const recordPageView = (params: PageViewParams): ActiveReadingTracker => 
     device_type: deviceType,
     language,
     referrer: params.referrer || (typeof document !== 'undefined' ? document.referrer : null),
+    referral_code: referralCode,
     post_id: params.post_id || null,
     post_title: params.post_title || null,
     category: params.category || null,
     read_duration_sec: 0,
+    ad_impressions: 1, // Base page load impression
+    ad_clicks: 0,
     created_at: now,
     updated_at: now,
   };
@@ -268,13 +353,11 @@ export const recordPageView = (params: PageViewParams): ActiveReadingTracker => 
     }
   };
 
-  // Only count time when tab is visible
   if (typeof document !== 'undefined' && typeof window !== 'undefined') {
     intervalId = setInterval(() => {
       if (!isTracking) return;
       if (document.visibilityState === 'visible') {
         readSec += 2;
-        // Sync to database every 10 seconds
         if (readSec % 10 === 0 && readSec > 0) {
           updateDuration(readSec);
         }
@@ -317,13 +400,80 @@ export const recordPageView = (params: PageViewParams): ActiveReadingTracker => 
 };
 
 /**
+ * Record an Ad Impression event (increment count on current session record)
+ */
+export const recordAdImpression = async (slotType: string, postId?: string): Promise<void> => {
+  try {
+    const current = getLocalAnalytics();
+    if (current.length > 0) {
+      // Increment on top record or matching record
+      const target = currentActiveRecordId
+        ? current.find((r) => r.id === currentActiveRecordId) || current[0]
+        : current[0];
+
+      if (target) {
+        target.ad_impressions = (target.ad_impressions || 0) + 1;
+        target.updated_at = new Date().toISOString();
+        saveLocalAnalytics(current);
+
+        const sb = getSupabaseClient();
+        if (sb && target.id) {
+          await sb
+            .from('page_analytics')
+            .update({
+              ad_impressions: target.ad_impressions,
+              updated_at: new Date().toISOString(),
+            })
+            .eq('id', target.id);
+        }
+      }
+    }
+  } catch (err) {
+    console.warn('recordAdImpression error:', err);
+  }
+};
+
+/**
+ * Record an Ad Click event (download CTA, banner tap, or sponsored partner link)
+ */
+export const recordAdClick = async (slotType: string, targetUrl?: string, postId?: string): Promise<void> => {
+  try {
+    const current = getLocalAnalytics();
+    if (current.length > 0) {
+      const target = currentActiveRecordId
+        ? current.find((r) => r.id === currentActiveRecordId) || current[0]
+        : current[0];
+
+      if (target) {
+        target.ad_clicks = (target.ad_clicks || 0) + 1;
+        target.updated_at = new Date().toISOString();
+        saveLocalAnalytics(current);
+
+        const sb = getSupabaseClient();
+        if (sb && target.id) {
+          await sb
+            .from('page_analytics')
+            .update({
+              ad_clicks: target.ad_clicks,
+              updated_at: new Date().toISOString(),
+            })
+            .eq('id', target.id);
+        }
+      }
+    }
+  } catch (err) {
+    console.warn('recordAdClick error:', err);
+  }
+};
+
+/**
  * Filter records by selected time range
  */
 const filterRecordsByRange = (records: PageAnalyticsRecord[], range: AnalyticsTimeRange): PageAnalyticsRecord[] => {
   if (range === 'all') return records;
 
   const now = Date.now();
-  let msLimit = 24 * 60 * 60 * 1000; // today (24h)
+  let msLimit = 24 * 60 * 60 * 1000;
   if (range === '7days') msLimit = 7 * 24 * 60 * 60 * 1000;
   if (range === '30days') msLimit = 30 * 24 * 60 * 60 * 1000;
 
@@ -335,7 +485,7 @@ const filterRecordsByRange = (records: PageAnalyticsRecord[], range: AnalyticsTi
 };
 
 /**
- * Realistic seed data when database is fresh or empty, styled for YouTube Studio presentation
+ * Generate rich, realistic fallback data with monetization and partner attribution
  */
 export const generateRealisticFallbackAnalytics = (): PageAnalyticsRecord[] => {
   const records: PageAnalyticsRecord[] = [];
@@ -350,17 +500,20 @@ export const generateRealisticFallbackAnalytics = (): PageAnalyticsRecord[] => {
   ];
 
   const bots = ['Googlebot', 'TelegramBot', 'Bingbot', 'FacebookExternalHit', 'Twitterbot'];
+  const partners = ['abebe', 'dawit', 'startup_hub', 'addis_telegram', null, null];
   const languages = ['en', 'am', 'om', 'ti', 'ar'];
   const devices: DeviceType[] = ['Mobile', 'Desktop', 'Tablet'];
 
-  // Generate 7 days of realistic activity
   for (let d = 6; d >= 0; d--) {
     const dayStart = now - d * 24 * 60 * 60 * 1000;
-    // Human visits
-    const humanCount = 35 + Math.floor(Math.sin(d * 1.5) * 15) + Math.floor(Math.random() * 20);
+    const humanCount = 38 + Math.floor(Math.sin(d * 1.5) * 15) + Math.floor(Math.random() * 20);
+
     for (let i = 0; i < humanCount; i++) {
       const p = posts[Math.floor(Math.random() * posts.length)];
       const ts = new Date(dayStart + Math.random() * 24 * 3600 * 1000).toISOString();
+      const impressions = 2 + Math.floor(Math.random() * 4);
+      const hasClicked = Math.random() < 0.085; // ~8.5% CTR
+
       records.push({
         id: generateUUID(),
         session_id: `np_s_demo_${d}_${Math.floor(i / 3)}`,
@@ -371,21 +524,24 @@ export const generateRealisticFallbackAnalytics = (): PageAnalyticsRecord[] => {
         device_type: devices[Math.random() > 0.6 ? 0 : Math.random() > 0.5 ? 1 : 2],
         language: languages[Math.floor(Math.random() * languages.length)],
         referrer: Math.random() > 0.5 ? 'https://google.com' : 'https://telegram.org',
+        referral_code: partners[Math.floor(Math.random() * partners.length)],
         post_id: p.id,
         post_title: p.title,
         category: p.category,
-        read_duration_sec: Math.floor(30 + Math.random() * 210),
+        read_duration_sec: Math.floor(35 + Math.random() * 220),
+        ad_impressions: impressions,
+        ad_clicks: hasClicked ? 1 : 0,
         created_at: ts,
         updated_at: ts,
       });
     }
 
-    // Bot visits
     const botCount = 8 + Math.floor(Math.random() * 12);
     for (let b = 0; b < botCount; b++) {
       const p = posts[Math.floor(Math.random() * posts.length)];
       const botName = bots[Math.floor(Math.random() * bots.length)];
       const ts = new Date(dayStart + Math.random() * 24 * 3600 * 1000).toISOString();
+
       records.push({
         id: generateUUID(),
         session_id: `bot_${botName.toLowerCase()}_${d}_${b}`,
@@ -396,24 +552,29 @@ export const generateRealisticFallbackAnalytics = (): PageAnalyticsRecord[] => {
         device_type: 'Desktop',
         language: 'en',
         referrer: null,
+        referral_code: null,
         post_id: p.id,
         post_title: p.title,
         category: p.category,
         read_duration_sec: 1,
+        ad_impressions: 0,
+        ad_clicks: 0,
         created_at: ts,
         updated_at: ts,
       });
     }
   }
 
-  // Sort descending by created_at
   return records.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
 };
 
 /**
- * Fetch and aggregate complete Analytics Summary from Supabase with local cache fallback
+ * Fetch and aggregate complete Analytics Summary with CTR, CPM, and RPM metrics
  */
-export const fetchAnalyticsSummary = async (range: AnalyticsTimeRange = '7days'): Promise<AnalyticsSummary> => {
+export const fetchAnalyticsSummary = async (
+  range: AnalyticsTimeRange = '7days',
+  customBenchmarkCpm?: number
+): Promise<AnalyticsSummary> => {
   let allRecords: PageAnalyticsRecord[] = [];
 
   const client = getSupabaseClient();
@@ -427,7 +588,6 @@ export const fetchAnalyticsSummary = async (range: AnalyticsTimeRange = '7days')
 
       if (!error && Array.isArray(data) && data.length > 0) {
         allRecords = data as PageAnalyticsRecord[];
-        // Merge with any un-synced local records
         const local = getLocalAnalytics();
         const existingIds = new Set(allRecords.map((r) => r.id));
         for (const loc of local) {
@@ -441,7 +601,6 @@ export const fetchAnalyticsSummary = async (range: AnalyticsTimeRange = '7days')
     }
   }
 
-  // Fallback to local storage or realistic demo data
   if (allRecords.length === 0) {
     const local = getLocalAnalytics();
     if (local.length > 0) {
@@ -453,8 +612,9 @@ export const fetchAnalyticsSummary = async (range: AnalyticsTimeRange = '7days')
   }
 
   const filtered = filterRecordsByRange(allRecords, range);
+  const benchmarkCpm = typeof customBenchmarkCpm === 'number' ? customBenchmarkCpm : getBenchmarkCPM();
 
-  // 1. Top KPI Summary metrics
+  // 1. Core KPIs
   const totalViews = filtered.length;
   const humanRecords = filtered.filter((r) => r.visitor_type === 'human');
   const botRecords = filtered.filter((r) => r.visitor_type === 'bot');
@@ -466,7 +626,18 @@ export const fetchAnalyticsSummary = async (range: AnalyticsTimeRange = '7days')
   const totalHumanReadSec = humanRecords.reduce((acc, r) => acc + (r.read_duration_sec || 0), 0);
   const avgReadDurationSec = humanViews > 0 ? Math.round(totalHumanReadSec / humanViews) : 0;
 
-  // 2. Platform Split (Web vs Android App)
+  // 2. Ad Monetization (Impressions, Clicks, CTR, RPM)
+  const totalImpressions = humanRecords.reduce((acc, r) => acc + (r.ad_impressions || 1), 0);
+  const totalClicks = humanRecords.reduce((acc, r) => acc + (r.ad_clicks || 0), 0);
+  const ctrPercentage =
+    totalImpressions > 0 ? parseFloat(((totalClicks / totalImpressions) * 100).toFixed(2)) : 0;
+
+  // Estimated Revenue: ((humanViews / 1000) * benchmarkCpm) + estimated click revenue
+  const estimatedRevenue = parseFloat(((humanViews / 1000) * benchmarkCpm + totalClicks * 0.08).toFixed(2));
+  const effectiveRpm =
+    humanViews > 0 ? parseFloat(((estimatedRevenue / humanViews) * 1000).toFixed(2)) : benchmarkCpm;
+
+  // 3. Platform Split (Web vs Android App)
   const webCount = humanRecords.filter((r) => r.platform === 'web').length;
   const androidCount = humanRecords.filter((r) => r.platform === 'android_app').length;
   const platformTotal = humanViews || 1;
@@ -481,7 +652,7 @@ export const fetchAnalyticsSummary = async (range: AnalyticsTimeRange = '7days')
     },
   };
 
-  // 3. Bot Breakdown
+  // 4. Bot Breakdown
   const botMap: Record<string, number> = {};
   for (const b of botRecords) {
     const name = b.bot_name || 'Other';
@@ -495,32 +666,115 @@ export const fetchAnalyticsSummary = async (range: AnalyticsTimeRange = '7days')
     }))
     .sort((a, b) => b.count - a.count);
 
-  // 4. Top Performing Posts Leaderboard (Ranked by human views)
-  const postMap: Record<string, { title: string; category?: string; count: number; totalDuration: number }> = {};
+  // 5. Top Performing Posts Leaderboard with Monetization (CTR & RPM)
+  const postMap: Record<
+    string,
+    { title: string; category?: string; count: number; totalDuration: number; impressions: number; clicks: number }
+  > = {};
+
   for (const r of humanRecords) {
     if (r.post_id || r.post_title) {
       const key = r.post_id || r.path;
       const title = r.post_title || r.path;
       if (!postMap[key]) {
-        postMap[key] = { title, category: r.category || 'general', count: 0, totalDuration: 0 };
+        postMap[key] = {
+          title,
+          category: r.category || 'general',
+          count: 0,
+          totalDuration: 0,
+          impressions: 0,
+          clicks: 0,
+        };
       }
       postMap[key].count += 1;
       postMap[key].totalDuration += r.read_duration_sec || 0;
+      postMap[key].impressions += r.ad_impressions || 1;
+      postMap[key].clicks += r.ad_clicks || 0;
     }
   }
 
-  const topPosts = Object.entries(postMap)
-    .map(([postId, info]) => ({
-      post_id: postId,
-      post_title: info.title,
-      category: info.category,
-      views: info.count,
-      avg_read_sec: Math.round(info.totalDuration / (info.count || 1)),
-    }))
+  const topPosts: TopPostMonetization[] = Object.entries(postMap)
+    .map(([postId, info]) => {
+      const postCtr =
+        info.impressions > 0 ? parseFloat(((info.clicks / info.impressions) * 100).toFixed(2)) : 0;
+      const postRev = parseFloat(((info.count / 1000) * benchmarkCpm + info.clicks * 0.08).toFixed(2));
+      const postRpm = info.count > 0 ? parseFloat(((postRev / info.count) * 1000).toFixed(2)) : benchmarkCpm;
+
+      return {
+        post_id: postId,
+        post_title: info.title,
+        category: info.category,
+        views: info.count,
+        avg_read_sec: Math.round(info.totalDuration / (info.count || 1)),
+        ad_impressions: info.impressions,
+        ad_clicks: info.clicks,
+        ctr_percentage: postCtr,
+        estimated_rpm: postRpm,
+        estimated_revenue: postRev,
+      };
+    })
     .sort((a, b) => b.views - a.views)
     .slice(0, 10);
 
-  // 5. Language Breakdown
+  // 6. Referral Partner Breakdown
+  const refMap: Record<
+    string,
+    {
+      visits: number;
+      human: number;
+      bot: number;
+      totalDuration: number;
+      impressions: number;
+      clicks: number;
+    }
+  > = {};
+
+  for (const r of filtered) {
+    const code = r.referral_code ? r.referral_code.trim().toLowerCase() : 'direct';
+    if (!refMap[code]) {
+      refMap[code] = { visits: 0, human: 0, bot: 0, totalDuration: 0, impressions: 0, clicks: 0 };
+    }
+    refMap[code].visits += 1;
+    if (r.visitor_type === 'human') {
+      refMap[code].human += 1;
+      refMap[code].totalDuration += r.read_duration_sec || 0;
+      refMap[code].impressions += r.ad_impressions || 1;
+      refMap[code].clicks += r.ad_clicks || 0;
+    } else {
+      refMap[code].bot += 1;
+    }
+  }
+
+  const partnerNames: Record<string, string> = {
+    abebe: 'Abebe Tech Telegram',
+    dawit: 'Dawit Fintech Reviews',
+    startup_hub: 'Addis Startup Hub',
+    addis_telegram: 'Addis Tech News',
+    direct: 'Direct / Organic Search',
+  };
+
+  const referralBreakdown: PartnerReferralStat[] = Object.entries(refMap)
+    .map(([code, info]) => {
+      const refCtr =
+        info.impressions > 0 ? parseFloat(((info.clicks / info.impressions) * 100).toFixed(2)) : 0;
+      const refRev = parseFloat(((info.human / 1000) * benchmarkCpm + info.clicks * 0.08).toFixed(2));
+
+      return {
+        ref_code: code,
+        partner_name: partnerNames[code] || `Partner (${code})`,
+        total_visits: info.visits,
+        human_readers: info.human,
+        bot_crawls: info.bot,
+        avg_read_sec: info.human > 0 ? Math.round(info.totalDuration / info.human) : 0,
+        ad_impressions: info.impressions,
+        ad_clicks: info.clicks,
+        ctr_percentage: refCtr,
+        estimated_revenue: refRev,
+      };
+    })
+    .sort((a, b) => b.total_visits - a.total_visits);
+
+  // 7. Language Breakdown
   const langLabels: Record<string, string> = {
     en: 'English (en)',
     am: 'Amharic / አማርኛ (am)',
@@ -542,7 +796,7 @@ export const fetchAnalyticsSummary = async (range: AnalyticsTimeRange = '7days')
     }))
     .sort((a, b) => b.count - a.count);
 
-  // 6. Device Breakdown
+  // 8. Device Breakdown
   const deviceMap: Record<DeviceType, number> = { Mobile: 0, Desktop: 0, Tablet: 0 };
   for (const r of humanRecords) {
     const d = r.device_type || 'Desktop';
@@ -554,9 +808,11 @@ export const fetchAnalyticsSummary = async (range: AnalyticsTimeRange = '7days')
     percentage: humanViews > 0 ? Math.round((deviceMap[device] / humanViews) * 100) : 0,
   }));
 
-  // 7. Timeline data for Traffic Over Time Chart
-  // Group by day (or by hour if range === 'today')
-  const timelineMap: Record<string, { date: string; label: string; human: number; bot: number }> = {};
+  // 9. Timeline data for Traffic & Revenue Over Time Chart
+  const timelineMap: Record<
+    string,
+    { date: string; label: string; human: number; bot: number; impressions: number; clicks: number }
+  > = {};
   const isToday = range === 'today';
 
   for (const r of filtered) {
@@ -575,10 +831,12 @@ export const fetchAnalyticsSummary = async (range: AnalyticsTimeRange = '7days')
     }
 
     if (!timelineMap[key]) {
-      timelineMap[key] = { date: key, label, human: 0, bot: 0 };
+      timelineMap[key] = { date: key, label, human: 0, bot: 0, impressions: 0, clicks: 0 };
     }
     if (r.visitor_type === 'human') {
       timelineMap[key].human += 1;
+      timelineMap[key].impressions += r.ad_impressions || 1;
+      timelineMap[key].clicks += r.ad_clicks || 0;
     } else {
       timelineMap[key].bot += 1;
     }
@@ -586,15 +844,21 @@ export const fetchAnalyticsSummary = async (range: AnalyticsTimeRange = '7days')
 
   const trafficTimeline = Object.values(timelineMap)
     .sort((a, b) => a.date.localeCompare(b.date))
-    .map((item) => ({
-      date: item.date,
-      label: item.label,
-      humanViews: item.human,
-      botCrawls: item.bot,
-      total: item.human + item.bot,
-    }));
+    .map((item) => {
+      const dayRev = parseFloat(((item.human / 1000) * benchmarkCpm + item.clicks * 0.08).toFixed(2));
+      return {
+        date: item.date,
+        label: item.label,
+        humanViews: item.human,
+        botCrawls: item.bot,
+        total: item.human + item.bot,
+        adImpressions: item.impressions,
+        adClicks: item.clicks,
+        revenue: dayRev,
+      };
+    });
 
-  // 8. Recent Activity stream (latest 15 visits)
+  // 10. Recent Activity stream (latest 15 visits)
   const recentActivity = [...filtered]
     .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
     .slice(0, 15);
@@ -605,9 +869,16 @@ export const fetchAnalyticsSummary = async (range: AnalyticsTimeRange = '7days')
     uniqueVisitors,
     botCrawls,
     avgReadDurationSec,
+    totalImpressions,
+    totalClicks,
+    ctrPercentage,
+    benchmarkCpm,
+    estimatedRevenue,
+    effectiveRpm,
     platformSplit,
     botBreakdown,
     topPosts,
+    referralBreakdown,
     languageBreakdown,
     deviceBreakdown,
     trafficTimeline,
@@ -615,9 +886,6 @@ export const fetchAnalyticsSummary = async (range: AnalyticsTimeRange = '7days')
   };
 };
 
-/**
- * Format duration in seconds to YouTube-style string: e.g. "2m 45s" or "38s"
- */
 export const formatDuration = (sec: number): string => {
   if (!sec || sec < 1) return '0s';
   const m = Math.floor(sec / 60);

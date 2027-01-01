@@ -469,10 +469,27 @@ CREATE TABLE IF NOT EXISTS public.page_analytics (
   device_type TEXT NOT NULL DEFAULT 'Desktop',
   language TEXT NOT NULL DEFAULT 'en',
   referrer TEXT,
+  referral_code TEXT,
   post_id TEXT,
   post_title TEXT,
   category TEXT,
   read_duration_sec INTEGER DEFAULT 0,
+  ad_impressions INTEGER DEFAULT 1,
+  ad_clicks INTEGER DEFAULT 0,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- ========================================================
+-- 7. PARTNER & MULTI-ADMIN REFERRAL TRACKING LINKS TABLE
+-- ========================================================
+CREATE TABLE IF NOT EXISTS public.tracking_links (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  partner_name TEXT NOT NULL,
+  ref_code TEXT NOT NULL UNIQUE,
+  target_path TEXT NOT NULL DEFAULT '/',
+  notes TEXT,
+  created_by TEXT DEFAULT 'Admin',
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -492,6 +509,8 @@ CREATE INDEX IF NOT EXISTS idx_page_analytics_created_at ON public.page_analytic
 CREATE INDEX IF NOT EXISTS idx_page_analytics_visitor_type ON public.page_analytics(visitor_type);
 CREATE INDEX IF NOT EXISTS idx_page_analytics_session_id ON public.page_analytics(session_id);
 CREATE INDEX IF NOT EXISTS idx_page_analytics_post_id ON public.page_analytics(post_id);
+CREATE INDEX IF NOT EXISTS idx_page_analytics_referral ON public.page_analytics(referral_code);
+CREATE INDEX IF NOT EXISTS idx_tracking_links_ref_code ON public.tracking_links(ref_code);
 
 -- ========================================================
 -- 7. PUBLIC STORAGE BUCKETS (WebP Thumbnails, APKs, PDFs)
@@ -512,6 +531,7 @@ ALTER TABLE public.ad_settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.site_settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.contact_inquiries ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.page_analytics ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.tracking_links ENABLE ROW LEVEL SECURITY;
 
 -- Page Analytics Policies (Public Insert, Public Read for Admin Dashboard)
 DROP POLICY IF EXISTS "Public Read Analytics" ON public.page_analytics;
@@ -522,6 +542,13 @@ CREATE POLICY "Public Insert Analytics" ON public.page_analytics FOR INSERT WITH
 
 DROP POLICY IF EXISTS "Public Update Analytics" ON public.page_analytics;
 CREATE POLICY "Public Update Analytics" ON public.page_analytics FOR UPDATE USING (true);
+
+-- Tracking Links Policies
+DROP POLICY IF EXISTS "Public Read Tracking Links" ON public.tracking_links;
+CREATE POLICY "Public Read Tracking Links" ON public.tracking_links FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Public Manage Tracking Links" ON public.tracking_links;
+CREATE POLICY "Public Manage Tracking Links" ON public.tracking_links FOR ALL USING (true) WITH CHECK (true);
 
 -- Posts Table Policies (Public Read, Admin Write)
 DROP POLICY IF EXISTS "Public Read Posts" ON public.posts;

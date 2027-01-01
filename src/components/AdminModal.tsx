@@ -32,6 +32,7 @@ import {
   Download,
   CheckCircle2,
   BarChart3,
+  Link2,
 } from 'lucide-react';
 import {
   PostItem,
@@ -51,6 +52,8 @@ import { optimizeDiscoverImage } from '../utils/imageOptimizer';
 import { extractYouTubeId, getYouTubeEmbedUrl, getYouTubeThumbnail } from '../utils/youtube';
 import { generateSitemapXml, downloadSitemapFile, getSitemapUrlCount } from '../utils/sitemapGenerator';
 import { AnalyticsDashboard } from './admin/AnalyticsDashboard';
+import { ReferralLinksBoard } from './admin/ReferralLinksBoard';
+import { AiSeoAdvisorStudio } from './admin/AiSeoAdvisorStudio';
 
 interface AdminModalProps {
   isOpen: boolean;
@@ -67,7 +70,7 @@ interface AdminModalProps {
   t: TranslationDictionary;
 }
 
-type AdminTab = 'overview' | 'analytics' | 'ads' | 'content' | 'comments' | 'database' | 'seo';
+type AdminTab = 'overview' | 'analytics' | 'referrals' | 'ai_seo' | 'ads' | 'content' | 'comments' | 'database' | 'seo';
 
 const ADMIN_PIN_STORAGE_KEY = 'nextpass_admin_pin_v1';
 const DEFAULT_STRONG_ADMIN_PIN = '849273';
@@ -335,6 +338,45 @@ export const AdminModal: React.FC<AdminModalProps> = ({
     setContents({ am: '', en: '', om: '', ti: '', ar: '' });
     setImageOptStats(null);
     setActiveLangTab('en');
+    setIsFormOpen(true);
+  };
+
+  const openCreateFormWithData = (data: {
+    title: string;
+    category: string;
+    excerpt: string;
+    content: string;
+  }) => {
+    setEditingPost(null);
+    setFormType('article');
+    setFormCategory(data.category || 'tech_business_blog');
+    setFormImageUrl('');
+    setFormIsFeatured(false);
+    setFormIsTrending(true);
+    setTitles({
+      en: data.title,
+      am: data.title,
+      om: data.title,
+      ti: data.title,
+      ar: data.title,
+    });
+    setExcerpts({
+      en: data.excerpt,
+      am: data.excerpt,
+      om: data.excerpt,
+      ti: data.excerpt,
+      ar: data.excerpt,
+    });
+    setContents({
+      en: data.content,
+      am: data.content,
+      om: data.content,
+      ti: data.content,
+      ar: data.content,
+    });
+    setImageOptStats(null);
+    setActiveLangTab('en');
+    setActiveTab('content');
     setIsFormOpen(true);
   };
 
@@ -723,6 +765,45 @@ export const AdminModal: React.FC<AdminModalProps> = ({
 
               <button
                 onClick={() => {
+                  setActiveTab('referrals');
+                  setIsFormOpen(false);
+                }}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] text-xs font-semibold whitespace-nowrap transition-all active:scale-[0.96] ${
+                  activeTab === 'referrals'
+                    ? 'bg-[#D97757] text-white shadow-xs'
+                    : 'text-[#5C5A55] dark:text-[#A8A49B] hover:text-[#1A1918] dark:hover:text-[#F0EFEA] hover:bg-[#F5F4EF] dark:hover:bg-[#1C1B19]'
+                }`}
+              >
+                <Link2 className="w-3.5 h-3.5" />
+                <span>Referrals</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  setActiveTab('ai_seo');
+                  setIsFormOpen(false);
+                }}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] text-xs font-semibold whitespace-nowrap transition-all active:scale-[0.96] ${
+                  activeTab === 'ai_seo'
+                    ? 'bg-[#D97757] text-white shadow-xs'
+                    : 'text-[#5C5A55] dark:text-[#A8A49B] hover:text-[#1A1918] dark:hover:text-[#F0EFEA] hover:bg-[#F5F4EF] dark:hover:bg-[#1C1B19]'
+                }`}
+              >
+                <Sparkles className="w-3.5 h-3.5 text-current" />
+                <span>AI SEO Studio</span>
+                <span
+                  className={`px-1.5 py-0.2 rounded-[6px] text-[10px] font-bold ${
+                    activeTab === 'ai_seo'
+                      ? 'bg-white/20 text-white'
+                      : 'bg-[#D97757]/15 text-[#D97757]'
+                  }`}
+                >
+                  AI
+                </span>
+              </button>
+
+              <button
+                onClick={() => {
                   setActiveTab('ads');
                   setIsFormOpen(false);
                 }}
@@ -993,7 +1074,22 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                       onClose();
                     }
                   }}
+                  onNavigateToReferrals={() => setActiveTab('referrals')}
                 />
+              )}
+
+              {/* ======================================================== */}
+              {/* TAB: PARTNER & MULTI-ADMIN REFERRAL LINK MANAGER        */}
+              {/* ======================================================== */}
+              {activeTab === 'referrals' && (
+                <ReferralLinksBoard posts={safePosts} t={t} />
+              )}
+
+              {/* ======================================================== */}
+              {/* TAB: AI VIRAL SEO & CONTENT ADVISOR STUDIO               */}
+              {/* ======================================================== */}
+              {activeTab === 'ai_seo' && (
+                <AiSeoAdvisorStudio t={t} onSendToEditor={openCreateFormWithData} />
               )}
 
               {/* ======================================================== */}

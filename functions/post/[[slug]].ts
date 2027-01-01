@@ -228,8 +228,11 @@ export const onRequest = async (context: PagesContext<Env>): Promise<Response> =
     const logBotCrawl = async () => {
       try {
         let pathname = `/post/${targetId}`;
+        let referralCode: string | null = null;
         try {
-          pathname = new URL(request.url).pathname;
+          const reqUrl = new URL(request.url);
+          pathname = reqUrl.pathname;
+          referralCode = reqUrl.searchParams.get('ref') || reqUrl.searchParams.get('partner');
         } catch {
           // fallback
         }
@@ -242,10 +245,13 @@ export const onRequest = async (context: PagesContext<Env>): Promise<Response> =
           device_type: 'Desktop',
           language: 'en',
           referrer: request.headers.get('referer') || null,
+          referral_code: referralCode,
           post_id: post?.id || targetId,
           post_title: post?.title || null,
           category: post?.category || null,
           read_duration_sec: 1,
+          ad_impressions: 0,
+          ad_clicks: 0,
         };
         await fetch(`${sbUrl}/rest/v1/page_analytics`, {
           method: 'POST',

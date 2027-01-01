@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { ExternalLink, Sparkles, Info, ShieldCheck, Zap, Globe } from 'lucide-react';
 import { TranslationDictionary, UniversalAdSettings } from '../types';
+import { recordAdImpression, recordAdClick } from '../services/analyticsService';
 
 interface NativeAdCardProps {
   t: TranslationDictionary;
@@ -17,6 +18,13 @@ export const NativeAdCard: React.FC<NativeAdCardProps> = ({
 }) => {
   const isRectangle = variant === 'rectangle';
   const scriptContainerRef = useRef<HTMLDivElement>(null);
+
+  // Track ad impression when slot is enabled
+  useEffect(() => {
+    if (adSettings?.enabled && adSettings.slots[slotType]) {
+      recordAdImpression(slotType);
+    }
+  }, [slotType, adSettings?.enabled]);
 
   // Check if ads are globally disabled or this specific slot is toggled off
   if (adSettings) {
@@ -148,6 +156,7 @@ export const NativeAdCard: React.FC<NativeAdCardProps> = ({
             </div>
             <button
               onClick={() => {
+                recordAdClick(slotType, sponsor.targetUrl);
                 if (sponsor.targetUrl) window.open(sponsor.targetUrl, '_blank', 'noopener,noreferrer');
               }}
               className="shrink-0 px-3.5 py-2 bg-[#D97757] hover:bg-[#C66647] text-white text-xs font-semibold rounded-[8px] flex items-center gap-1.5 transition-all active:scale-[0.96]"
@@ -228,6 +237,7 @@ export const NativeAdCard: React.FC<NativeAdCardProps> = ({
 
             <button
               onClick={() => {
+                recordAdClick(slotType, 'https://play.google.com');
                 window.open('https://play.google.com', '_blank', 'noopener,noreferrer');
               }}
               className="shrink-0 px-3.5 py-2 bg-[#D97757] hover:bg-[#C66647] text-white text-xs font-semibold rounded-[8px] flex items-center gap-1.5 transition-all active:scale-[0.96]"
@@ -242,6 +252,7 @@ export const NativeAdCard: React.FC<NativeAdCardProps> = ({
         {isRectangle && (
           <button
             onClick={() => {
+              recordAdClick(slotType, 'https://play.google.com');
               window.open('https://play.google.com', '_blank', 'noopener,noreferrer');
             }}
             className="w-full mt-2 py-2.5 bg-[#D97757] hover:bg-[#C66647] text-white text-xs font-semibold rounded-[8px] flex items-center justify-center gap-1.5 transition-all active:scale-[0.96]"

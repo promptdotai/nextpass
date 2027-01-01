@@ -49,7 +49,7 @@ import { App as CapApp } from '@capacitor/app';
 import { StatusBar as CapStatusBar, Style as StatusBarStyle } from '@capacitor/status-bar';
 import { SplashScreen as CapSplashScreen } from '@capacitor/splash-screen';
 import { Browser as CapBrowser } from '@capacitor/browser';
-import { recordPageView, ActiveReadingTracker } from './services/analyticsService';
+import { recordPageView, recordAdClick, ActiveReadingTracker } from './services/analyticsService';
 
 const isPathAdmin = (): boolean => {
   if (typeof window === 'undefined') return false;
@@ -474,6 +474,19 @@ export default function App() {
     }
   }, [selectedPost?.id, readingPdfPost?.id, activeTab, currentLang]);
 
+  // Capture ?ref=<code_or_admin> parameter on initial load and persist in session
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const ref = params.get('ref') || params.get('partner');
+      if (ref && ref.trim()) {
+        const cleanRef = ref.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+        sessionStorage.setItem('nextpass_referral_code', cleanRef);
+        localStorage.setItem('nextpass_referral_code', cleanRef);
+      }
+    }
+  }, []);
+
   // Official Store Redirect handler (AdSense, AdMob & Google Play policy compliant - No direct APK hosting)
   const handleDownloadRequest = (post: PostItem) => {
     const postTitle = getPostTitle(post, currentLang);
@@ -482,6 +495,8 @@ export default function App() {
     if (!storeUrl || !storeUrl.startsWith('http')) {
       storeUrl = `https://play.google.com/store/search?q=${encodeURIComponent(postTitle)}&c=apps`;
     }
+
+    recordAdClick('downloadCta', storeUrl, post.id);
 
     const startRedirect = async () => {
       setIsDownloading((prev) => ({ ...prev, [post.id]: true }));
